@@ -174,7 +174,7 @@ struct UsuarioFormView: View {
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .onChange(of: usuario) { _, v in usuario = v.lowercased() }
                 Picker("Rol", selection: $rol) {
-                    ForEach(Rol.allCases) { r in Text(r.nombre).tag(r) }
+                    ForEach(Rol.allCases.filter { $0 != .asistente }) { r in Text(r.nombre).tag(r) }
                 }
                 if rol == .doctor {
                     Picker("Doctor en la agenda", selection: $doctorId) {

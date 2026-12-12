@@ -68,6 +68,7 @@ struct RegistroDental: Codable, Identifiable, Hashable {
     var registradoPor: UUID?
     var registradoEn: Date?
     var realizadoEn: Date?
+    var realizadoPor: UUID?
 
     enum CodingKeys: String, CodingKey {
         case id, diente, caras, condicion, estado, nota
@@ -76,6 +77,7 @@ struct RegistroDental: Codable, Identifiable, Hashable {
         case registradoPor = "registrado_por"
         case registradoEn = "registrado_en"
         case realizadoEn = "realizado_en"
+        case realizadoPor = "realizado_por"
     }
 
     /// Lo que se manda al crear (la base pone autor y fechas).

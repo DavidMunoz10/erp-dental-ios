@@ -128,7 +128,7 @@ struct CitaFormView: View {
             }
             .disabled(!editable)
             .safeAreaInset(edge: .bottom) {
-                if !borrador.nueva, sesion.puedeVerExpediente, store.paciente(borrador.cita.pacienteId) != nil {
+                if !borrador.nueva, sesion.puedeEditarExpediente, store.paciente(borrador.cita.pacienteId) != nil {
                     Button { escribiendoNota = true } label: {
                         Label("Nota de evolución", systemImage: "square.and.pencil")
                             .frame(maxWidth: .infinity).padding(.vertical, 6)

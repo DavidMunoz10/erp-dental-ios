@@ -117,7 +117,12 @@ final class SesionStore {
     // MARK: Permisos por rol
     var rol: Rol { perfil?.rol ?? .asistente }
     /// Expediente clínico: solo doctores y admin (igual que la RLS de la base).
-    var puedeVerExpediente: Bool { rol == .admin || rol == .doctor }
+    /// Consultar el expediente: también asistentes (en la base, rol "recepcion").
+    var puedeVerExpediente: Bool { rol == .admin || rol == .doctor || rol == .recepcion }
+    /// Editar lo clínico (historia, odontograma, notas, archivos, presupuestos): solo doctores y admin.
+    var puedeEditarExpediente: Bool { rol == .admin || rol == .doctor }
+    /// Totales de dinero de la clínica: no para asistentes.
+    var veTotalesDinero: Bool { rol == .admin || rol == .doctor }
 
     func puedeVer(_ m: Modulo) -> Bool { m.roles.contains(rol) }
 

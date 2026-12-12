@@ -217,6 +217,27 @@ final class CobrosStore {
         }
     }
 
+    /// Regresa un presupuesto aceptado a pendiente para corregirlo. Los pagos siguen ligados; al aceptarlo de nuevo se rehace el plan.
+    func corregir(_ p: Presupuesto, motivo: String) async -> Presupuesto? {
+        #if DEBUG
+        if ModoDemo.activo {
+            guard let i = presupuestos.firstIndex(where: { $0.id == p.id }) else { return nil }
+            presupuestos[i].estado = .pendiente; presupuestos[i].respondidoEn = nil
+            return presupuestos[i]
+        }
+        #endif
+        struct Cambio: Encodable { let estado: EstadoPresupuesto; let motivo_correccion: String }
+        do {
+            let r: Presupuesto = try await supabase.from("presupuestos").update(Cambio(estado: .pendiente, motivo_correccion: motivo))
+                .eq("id", value: p.id).select("*, presupuesto_partidas(*)").single().execute().value
+            reemplazar(r)
+            return r
+        } catch {
+            self.error = "No se pudo regresar a pendiente: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
     private func reemplazar(_ r: Presupuesto) {
         if let i = presupuestos.firstIndex(where: { $0.id == r.id }) { presupuestos[i] = r } else { presupuestos.insert(r, at: 0) }
     }

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Secciones del odontograma dentro de la List del expediente.
 struct OdontogramaSecciones: View {
+    @Environment(SesionStore.self) private var sesion
     let store: ExpedienteStore
     @Binding var temporal: Bool
     @State private var dienteAbierto: Diente?
@@ -33,8 +34,10 @@ struct OdontogramaSecciones: View {
                 }
                 .tint(.primary)
                 .swipeActions {
-                    Button("Realizado", systemImage: "checkmark") { Task { await store.marcarRealizado(r) } }
-                        .tint(.blue)
+                    if sesion.puedeEditarExpediente {
+                        Button("Realizado", systemImage: "checkmark") { Task { await store.marcarRealizado(r) } }
+                            .tint(.blue)
+                    }
                 }
             }
         }
@@ -281,6 +284,9 @@ struct FilaRegistroDental: View {
 /// Detalle de un diente: lo que tiene y agregar algo nuevo.
 struct DienteView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(SesionStore.self) private var sesion
+    @State private var porRegresar: RegistroDental?
+    @State private var motivo = ""
     let store: ExpedienteStore
     let diente: Diente
 
@@ -314,17 +320,22 @@ struct DienteView: View {
                         ForEach(registros) { r in
                             FilaRegistroDental(registro: r)
                                 .swipeActions {
-                                    Button("Quitar", systemImage: "trash") { porQuitar = r }.tint(.red)
-                                    if r.estado == .porHacer {
-                                        Button("Realizado", systemImage: "checkmark") { Task { await store.marcarRealizado(r) } }
-                                            .tint(.blue)
+                                    if sesion.puedeEditarExpediente {
+                                        Button("Quitar", systemImage: "trash") { porQuitar = r }.tint(.red)
+                                        if r.estado == .porHacer {
+                                            Button("Realizado", systemImage: "checkmark") { Task { await store.marcarRealizado(r) } }
+                                                .tint(.blue)
+                                        }
+                                        if r.estado == .realizado && (r.realizadoPor == sesion.perfil?.id || sesion.rol == .admin) {
+                                            Button("Regresar", systemImage: "arrow.uturn.backward") { porRegresar = r }.tint(.orange)
+                                        }
                                     }
                                 }
                         }
                     }
                 }
 
-                Section("Agregar") {
+                if sesion.puedeEditarExpediente { Section("Agregar") {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
                         ForEach(CondicionDental.allCases) { c in
                             Button {
@@ -373,15 +384,17 @@ struct DienteView: View {
                         .pickerStyle(.segmented)
                         TextField("Nota (opcional)", text: $nota, axis: .vertical)
                     }
-                }
+                } }
             }
             .navigationTitle("Diente \(diente.numero)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cerrar", systemImage: "xmark") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Agregar", systemImage: "checkmark") { Task { await agregar() } }
-                        .disabled(!listo || guardando)
+                if sesion.puedeEditarExpediente {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Agregar", systemImage: "checkmark") { Task { await agregar() } }
+                            .disabled(!listo || guardando)
+                    }
                 }
             }
             .confirmationDialog("¿Quitar del odontograma?", isPresented: Binding(get: { porQuitar != nil }, set: { if !$0 { porQuitar = nil } }),
@@ -389,6 +402,18 @@ struct DienteView: View {
                 Button("Quitar \(r.descripcion)", role: .destructive) { Task { await store.quitar(r) } }
             } message: { _ in
                 Text("Usa esto si se registró por error. Queda guardado quién lo quitó y cuándo.")
+            }
+            .alert("¿Regresar a \"por hacer\"?", isPresented: Binding(get: { porRegresar != nil }, set: { if !$0 { porRegresar = nil } }),
+                   presenting: porRegresar) { r in
+                TextField("Motivo (ej. se marcó en otro diente)", text: $motivo)
+                Button("Regresar") {
+                    let m = motivo.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !m.isEmpty else { return }
+                    Task { await store.regresarAPendiente(r, motivo: m); motivo = "" }
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: { r in
+                Text("\(r.descripcion) se marcó como realizado por error. Queda registrado quién lo corrigió y por qué.")
             }
         }
         .presentationDetents([.large])

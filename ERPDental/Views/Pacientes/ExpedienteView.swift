@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ExpedienteView: View {
     @Environment(AgendaStore.self) private var agenda
+    @Environment(SesionStore.self) private var sesion
     @State private var store: ExpedienteStore
     @State private var pestana = 0
     @State private var editandoHistoria = false
@@ -43,13 +44,13 @@ struct ExpedienteView: View {
         .navigationTitle(store.paciente.nombreCompleto)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            if sesion.puedeEditarExpediente { ToolbarItem(placement: .topBarTrailing) {
                 switch pestana {
                 case 0: Button(store.historia == nil ? "Llenar" : "Editar") { editandoHistoria = true }
                 case 2: Button("Nueva nota", systemImage: "square.and.pencil") { notaAbierta = nuevaNota() }
                 default: EmptyView()
                 }
-            }
+            } }
         }
         .overlay { if store.cargando && store.historia == nil && store.notas.isEmpty { ProgressView() } }
         .sheet(isPresented: $editandoHistoria) { HistoriaFormView(store: store) }
@@ -132,7 +133,9 @@ struct ExpedienteView: View {
                 } description: {
                     Text("Llénala en la primera consulta.")
                 } actions: {
-                    Button("Llenar historia clínica") { editandoHistoria = true }.buttonStyle(.bordered)
+                    if sesion.puedeEditarExpediente {
+                        Button("Llenar historia clínica") { editandoHistoria = true }.buttonStyle(.bordered)
+                    }
                 }
             }
         }
@@ -156,7 +159,9 @@ struct ExpedienteView: View {
                 } description: {
                     Text("Cada consulta lleva su nota de evolución.")
                 } actions: {
-                    Button("Escribir nota") { notaAbierta = nuevaNota() }.buttonStyle(.bordered)
+                    if sesion.puedeEditarExpediente {
+                        Button("Escribir nota") { notaAbierta = nuevaNota() }.buttonStyle(.bordered)
+                    }
                 }
             }
         }

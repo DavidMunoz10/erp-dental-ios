@@ -5,6 +5,7 @@ import UIKit
 struct RevisionCuestionarioView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AgendaStore.self) private var agenda
+    @Environment(SesionStore.self) private var sesion
     let store: ExpedienteStore
     let cuestionario: Cuestionario
 
@@ -106,7 +107,7 @@ struct RevisionCuestionarioView: View {
         .navigationTitle("Cuestionario")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !revisado {
+            if !revisado && sesion.puedeEditarExpediente {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Descartar sin pasar a la historia", systemImage: "trash", role: .destructive) {
@@ -117,7 +118,7 @@ struct RevisionCuestionarioView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if !revisado {
+            if !revisado && sesion.puedeEditarExpediente {
                 Button {
                     Task { await aplicar() }
                 } label: {

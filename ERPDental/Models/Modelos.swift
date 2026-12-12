@@ -7,9 +7,9 @@ enum Rol: String, Codable, CaseIterable, Identifiable {
     var nombre: String {
         switch self {
         case .admin: "Administrador"
-        case .recepcion: "Recepción"
+        case .recepcion: "Asistente"
         case .doctor: "Doctor"
-        case .asistente: "Asistente"
+        case .asistente: "Sin acceso"
         }
     }
 }

@@ -143,7 +143,7 @@ struct NotaView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                HStack(alignment: .bottom) {
+                if sesion.puedeEditarExpediente { HStack(alignment: .bottom) {
                     TextField("Agregar aclaración", text: $aclaracion, axis: .vertical)
                     Button("Agregar", systemImage: "arrow.up.circle.fill") {
                         let t = aclaracion.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -151,7 +151,7 @@ struct NotaView: View {
                     }
                     .labelStyle(.iconOnly).font(.title2)
                     .disabled(aclaracion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
+                } }
             } header: {
                 Text("Aclaraciones")
             } footer: {

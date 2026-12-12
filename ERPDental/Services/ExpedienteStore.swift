@@ -224,7 +224,9 @@ final class ExpedienteStore {
     func marcarRealizado(_ r: RegistroDental) async {
         #if DEBUG
         if ModoDemo.activo {
-            if let i = odontograma.firstIndex(where: { $0.id == r.id }) { odontograma[i].estado = .realizado; odontograma[i].realizadoEn = Date() }
+            if let i = odontograma.firstIndex(where: { $0.id == r.id }) {
+                odontograma[i].estado = .realizado; odontograma[i].realizadoEn = Date(); odontograma[i].realizadoPor = ModoDemo.perfil.id
+            }
             return
         }
         #endif
@@ -235,6 +237,24 @@ final class ExpedienteStore {
             if let i = odontograma.firstIndex(where: { $0.id == r.id }) { odontograma[i] = nuevo }
         } catch {
             self.error = "No se pudo marcar como realizado: \(error.localizedDescription)"
+        }
+    }
+
+    /// Un "realizado" marcado por error regresa a "por hacer". Lo puede hacer quien lo marcó o un admin; queda en la bitácora.
+    func regresarAPendiente(_ r: RegistroDental, motivo: String) async {
+        #if DEBUG
+        if ModoDemo.activo {
+            if let i = odontograma.firstIndex(where: { $0.id == r.id }) { odontograma[i].estado = .porHacer; odontograma[i].realizadoEn = nil; odontograma[i].realizadoPor = nil }
+            return
+        }
+        #endif
+        struct Cambio: Encodable { let estado: EstadoDental; let motivo_correccion: String }
+        do {
+            let nuevo: RegistroDental = try await supabase.from("odontograma").update(Cambio(estado: .porHacer, motivo_correccion: motivo))
+                .eq("id", value: r.id).select().single().execute().value
+            if let i = odontograma.firstIndex(where: { $0.id == r.id }) { odontograma[i] = nuevo }
+        } catch {
+            self.error = "No se pudo regresar a pendiente: \(error.localizedDescription)"
         }
     }
 

@@ -177,8 +177,14 @@ struct FichaPacienteView: View {
                     } label: {
                         Label("Expediente clínico", systemImage: "folder.badge.person.crop")
                     }
+                    NavigationLink {
+                        HistorialCambiosView(paciente: p)
+                    } label: {
+                        Label("Historial de cambios", systemImage: "clock.arrow.circlepath")
+                    }
                 } footer: {
-                    Text("Historia clínica, odontograma, notas y archivos. Solo doctores y administración.")
+                    Text(sesion.puedeEditarExpediente ? "Historia clínica, odontograma, notas y archivos."
+                         : "Puedes consultarlo. Solo doctores y administración lo editan.")
                 }
             }
         }

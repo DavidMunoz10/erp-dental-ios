@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// Pestaña Archivos: botones grandes para tomar foto o subir, Antes y Después lado a lado,
 /// y abajo radiografías, otras fotos y documentos.
 struct ArchivosSecciones: View {
+    @Environment(SesionStore.self) private var sesion
     let store: ExpedienteStore
     @State private var abierto: ArchivoPaciente?
     @State private var agregar = AgregarArchivo()
@@ -16,7 +17,7 @@ struct ArchivosSecciones: View {
 
     var body: some View {
         Section {
-            HStack(spacing: 12) {
+            Group { if sesion.puedeEditarExpediente { HStack(spacing: 12) {
                 BotonGrande(titulo: "Tomar foto", icono: "camera.fill") { agregar.camara(tipo: nil, store: store) }
                 Menu {
                     Button("De la galería de fotos", systemImage: "photo.on.rectangle") { agregar.galeria(tipo: nil) }
@@ -24,7 +25,7 @@ struct ArchivosSecciones: View {
                 } label: {
                     EtiquetaBotonGrande(titulo: "Subir archivo", icono: "square.and.arrow.up")
                 }
-            }
+            } } else { Text("Solo doctores y administración suben archivos.").font(.footnote).foregroundStyle(.secondary).padding(.horizontal) } }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
             // Van en esta sección porque siempre existe (un ForEach vacío no presentaría nada).
@@ -79,7 +80,7 @@ struct ArchivosSecciones: View {
     private func encabezado(_ tipo: TipoArchivo, hay: Bool) -> some View {
         HStack(spacing: 6) {
             Text(tipo.nombre).font(.subheadline.weight(.semibold))
-            if hay {
+            if hay && sesion.puedeEditarExpediente {
                 Menu { opcionesAdjuntar(tipo) } label: {
                     Image(systemName: "plus.circle.fill").font(.title3)
                 }
@@ -92,6 +93,10 @@ struct ArchivosSecciones: View {
     @ViewBuilder private func celda(_ a: ArchivoPaciente?, tipo: TipoArchivo) -> some View {
         if let a {
             Button { abierto = a } label: { MiniaturaArchivo(store: store, archivo: a) }.buttonStyle(.plain)
+        } else if !sesion.puedeEditarExpediente {
+            Color.clear.aspectRatio(1, contentMode: .fit)
+                .overlay { Text("Sin foto").font(.caption).foregroundStyle(.tertiary) }
+                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.quaternary) }
         } else {
             Menu { opcionesAdjuntar(tipo) } label: {
                 Color.clear
@@ -166,6 +171,7 @@ struct MiniaturaArchivo: View {
 /// Pantalla completa: imagen con zoom o PDF, compartir y quitar.
 struct VisorArchivo: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(SesionStore.self) private var sesion
     let store: ExpedienteStore
     let archivo: ArchivoPaciente
     @State private var datos: Data?
@@ -214,7 +220,9 @@ struct VisorArchivo: View {
                         if let url = archivoTemporal {
                             ShareLink(item: url) { Label("Compartir", systemImage: "square.and.arrow.up") }
                         }
-                        Button("Quitar del expediente", systemImage: "trash", role: .destructive) { confirmarQuitar = true }
+                        if sesion.puedeEditarExpediente {
+                            Button("Quitar del expediente", systemImage: "trash", role: .destructive) { confirmarQuitar = true }
+                        }
                     }
                 }
             }

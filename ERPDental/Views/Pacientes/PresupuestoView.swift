@@ -110,6 +110,8 @@ struct PresupuestoView: View {
     @State private var confirmar: EstadoPresupuesto?
     @State private var cobrando = false
     @State private var aceptando = false
+    @State private var corrigiendo = false
+    @State private var motivoCorreccion = ""
     @State private var ajustandoPlan = false
     @State private var pagoAbierto: Pago?
 
@@ -122,7 +124,7 @@ struct PresupuestoView: View {
 
     private var nuevo: Bool { !cobros.presupuestos.contains { $0.id == presupuesto.id } }
     /// Recepción solo consulta y cobra; el presupuesto lo arman y responden doctores y admin.
-    private var editable: Bool { presupuesto.editable && sesion.puedeVerExpediente }
+    private var editable: Bool { presupuesto.editable && sesion.puedeEditarExpediente }
     private var listaPrecios: [Precio] { precios.de(presupuesto.doctorId).filter { $0.precio != nil } }
     private var sinPrecio: Int { presupuesto.partidas.filter { $0.precioUnitario == 0 }.count }
     private var doctorNombre: String { agenda.doctores.first { $0.id == presupuesto.doctorId }?.nombre ?? "" }
@@ -230,7 +232,7 @@ struct PresupuestoView: View {
                     }
                 }
 
-                if !nuevo && sesion.puedeVerExpediente {
+                if !nuevo && sesion.puedeEditarExpediente {
                     Section {
                         if let pdf, sinPrecio == 0 {
                             ShareLink(item: pdf) { Label("Enviar PDF (WhatsApp, correo…)", systemImage: "square.and.arrow.up") }
@@ -241,12 +243,17 @@ struct PresupuestoView: View {
                         if presupuesto.estado == .pendiente {
                             Button("El paciente lo aceptó", systemImage: "checkmark.circle") { aceptando = true }
                             Button("El paciente lo rechazó", systemImage: "xmark.circle", role: .destructive) { confirmar = .rechazado }
-                        } else if presupuesto.estado == .aceptado && cobros.pagado(presupuesto) == 0 {
-                            Button("Cancelar presupuesto", systemImage: "nosign", role: .destructive) { confirmar = .cancelado }
+                        } else if presupuesto.estado == .aceptado {
+                            Button("Corregir presupuesto", systemImage: "pencil.circle") { corrigiendo = true }
+                            if cobros.pagado(presupuesto) == 0 {
+                                Button("Cancelar presupuesto", systemImage: "nosign", role: .destructive) { confirmar = .cancelado }
+                            }
                         }
                     } footer: {
                         if presupuesto.estado == .pendiente {
                             Text("Al marcarlo como aceptado o rechazado ya no se puede editar.")
+                        } else if presupuesto.estado == .aceptado {
+                            Text("Corregir lo regresa a pendiente para arreglar conceptos o precios. Los pagos se conservan y al aceptarlo de nuevo se rehace el plan de pagos. Queda registrado quién lo corrigió y por qué.")
                         }
                     }
                 }
@@ -265,6 +272,19 @@ struct PresupuestoView: View {
                     pdf = generarPDF()
                     return await cobros.guardarPlan(r, lineas: lineas)
                 }
+            }
+            .alert("¿Corregir el presupuesto?", isPresented: $corrigiendo) {
+                TextField("Motivo (ej. precio equivocado)", text: $motivoCorreccion)
+                Button("Regresar a pendiente") {
+                    let m = motivoCorreccion.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !m.isEmpty else { return }
+                    Task {
+                        if let r = await cobros.corregir(presupuesto, motivo: m) { presupuesto = r; pdf = nil; motivoCorreccion = "" }
+                    }
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Vuelve a quedar pendiente para editarlo. Escribe por qué.")
             }
             .sheet(isPresented: $ajustandoPlan) {
                 PlanPagosView(presupuesto: presupuesto, titulo: "Ajustar plan", boton: "Guardar plan",

@@ -41,6 +41,7 @@
 		88149A4E4DCD0FA4AC3507B5 /* Telefono.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA4EE5E7BD8A3F874711527 /* Telefono.swift */; };
 		8B4A02955B79F660C21299E3 /* CobrosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B169E5178CE2F1F8436E5A03 /* CobrosView.swift */; };
 		8DF9C1324749D8161610256F /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 1F7B998AD6FF1AF3CB268E0C /* Supabase */; };
+		9ABC7F91121DC7FF7E0FAE17 /* HistorialCambiosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C69326069448D2B0EBDF0E2D /* HistorialCambiosView.swift */; };
 		B81B7A7BC715389C1F72E37A /* PacienteFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */; };
 		D6237A6353026891A0E63BE9 /* AgendaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93947F670825C2FC4001E44E /* AgendaStore.swift */; };
 		D72ED1D9CAC492609B09A32A /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6789A68527FB1A190EF1ABDB /* LoginView.swift */; };
@@ -89,6 +90,7 @@
 		BAF9FBC1B74672143C7A3438 /* SesionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SesionStore.swift; sourceTree = "<group>"; };
 		BCEC6D71E6E9D467F92ED651 /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaView.swift; sourceTree = "<group>"; };
 		C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuestionarioEnlace.swift; sourceTree = "<group>"; };
+		C69326069448D2B0EBDF0E2D /* HistorialCambiosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorialCambiosView.swift; sourceTree = "<group>"; };
 		D1BE43689ED52A014007F27F /* Expediente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expediente.swift; sourceTree = "<group>"; };
 		D6A627912FA8D6B96F3EF526 /* ERPDentalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ERPDentalApp.swift; sourceTree = "<group>"; };
 		E404F03911E3C6D3B8C762A0 /* PresupuestoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresupuestoView.swift; sourceTree = "<group>"; };
@@ -201,6 +203,7 @@
 				6BC6A34EB720C7F99C810B85 /* ExpedienteView.swift */,
 				1C40412858903F9C6D14340D /* FichaPacienteView.swift */,
 				6E1AF532AD186E9D855886DB /* HistoriaFormView.swift */,
+				C69326069448D2B0EBDF0E2D /* HistorialCambiosView.swift */,
 				50D7C9DB3F854283D4DF7204 /* NotaView.swift */,
 				E8D69210C2CA3067DC536833 /* OdontogramaView.swift */,
 				FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */,
@@ -373,6 +376,7 @@
 				1E47F552E68501A4B9A5C51C /* GestoMantener.swift in Sources */,
 				1127315EB32B03737AAF985C /* GridTiempoView.swift in Sources */,
 				F11D1D5DF378AE16014196C8 /* HistoriaFormView.swift in Sources */,
+				9ABC7F91121DC7FF7E0FAE17 /* HistorialCambiosView.swift in Sources */,
 				D72ED1D9CAC492609B09A32A /* LoginView.swift in Sources */,
 				DE2F2B7D72E83C9A7026B611 /* MainShellView.swift in Sources */,
 				816837E51EA483FF03FB6904 /* MesView.swift in Sources */,

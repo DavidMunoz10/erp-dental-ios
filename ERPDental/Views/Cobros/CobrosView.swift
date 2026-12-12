@@ -338,6 +338,7 @@ struct ReciboPDF: View {
 /// Módulo "Presupuestos": todos los de la clínica, con lo que falta cobrar.
 struct PresupuestosView: View {
     @Environment(CobrosStore.self) private var cobros
+    @Environment(SesionStore.self) private var sesion
     @Environment(AgendaStore.self) private var agenda
     @State private var filtro = Filtro.cobranza
     @State private var abierto: Presupuesto?
@@ -399,7 +400,7 @@ struct PresupuestosView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                if filtro == .porCobrar || filtro == .cobranza {
+                if (filtro == .porCobrar || filtro == .cobranza) && sesion.veTotalesDinero {
                     let total = cobros.presupuestos.reduce(Decimal(0)) { $0 + cobros.resta($1) }
                     Text("Por cobrar en total: \(Dinero.texto(total))").font(.subheadline.weight(.semibold))
                 }
