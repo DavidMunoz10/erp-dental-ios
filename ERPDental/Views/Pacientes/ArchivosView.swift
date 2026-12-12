@@ -19,8 +19,8 @@ struct ArchivosSecciones: View {
             HStack(spacing: 12) {
                 BotonGrande(titulo: "Tomar foto", icono: "camera.fill") { agregar.camara(tipo: nil, store: store) }
                 Menu {
-                    Button("De la galería de fotos", systemImage: "photo.on.rectangle") { agregar.galeria(tipo: AgregarArchivo.sugerido(store)) }
-                    Button("Documento PDF", systemImage: "doc") { agregar.eligiendoArchivo = true }
+                    Button("De la galería de fotos", systemImage: "photo.on.rectangle") { agregar.galeria(tipo: nil) }
+                    Button("De Archivos (PDF, fotos por AirDrop o USB)", systemImage: "folder") { agregar.archivo(tipo: nil) }
                 } label: {
                     EtiquetaBotonGrande(titulo: "Subir archivo", icono: "square.and.arrow.up")
                 }
@@ -36,10 +36,9 @@ struct ArchivosSecciones: View {
             let antes = de(.antes), despues = de(.despues)
             VStack(spacing: 12) {
                 HStack(spacing: 12) {
-                    Text("Antes").frame(maxWidth: .infinity)
-                    Text("Después").frame(maxWidth: .infinity)
+                    encabezado(.antes, hay: !antes.isEmpty)
+                    encabezado(.despues, hay: !despues.isEmpty)
                 }
-                .font(.subheadline.weight(.semibold))
                 ForEach(0..<max(antes.count, despues.count, 1), id: \.self) { i in
                     HStack(alignment: .top, spacing: 12) {
                         celda(i < antes.count ? antes[i] : nil, tipo: .antes).frame(maxWidth: .infinity)
@@ -51,7 +50,7 @@ struct ArchivosSecciones: View {
         } header: {
             Text("Antes y después")
         } footer: {
-            Text("Toma la foto de antes al iniciar el tratamiento y la de después al terminar. Quedan una junto a la otra.")
+            Text("Adjunta aquí las fotos profesionales del inicio y del final del tratamiento. Pásalas al iPhone por AirDrop o guárdalas en Archivos, y toca el recuadro para adjuntarlas.")
         }
 
         ForEach(TipoArchivo.otros) { tipo in
@@ -70,17 +69,37 @@ struct ArchivosSecciones: View {
         }
     }
 
+    @ViewBuilder private func opcionesAdjuntar(_ tipo: TipoArchivo) -> some View {
+        Button("De la galería de fotos", systemImage: "photo.on.rectangle") { agregar.galeria(tipo: tipo) }
+        Button("De Archivos (AirDrop, USB, iCloud)", systemImage: "folder") { agregar.archivo(tipo: tipo) }
+        Button("Tomar foto con el iPhone", systemImage: "camera") { agregar.camara(tipo: tipo, store: store) }
+    }
+
+    /// "Antes" con un + para adjuntar más fotos de la misma sesión.
+    private func encabezado(_ tipo: TipoArchivo, hay: Bool) -> some View {
+        HStack(spacing: 6) {
+            Text(tipo.nombre).font(.subheadline.weight(.semibold))
+            if hay {
+                Menu { opcionesAdjuntar(tipo) } label: {
+                    Image(systemName: "plus.circle.fill").font(.title3)
+                }
+                .accessibilityLabel("Adjuntar otra foto de \(tipo.nombre.lowercased())")
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     @ViewBuilder private func celda(_ a: ArchivoPaciente?, tipo: TipoArchivo) -> some View {
         if let a {
             Button { abierto = a } label: { MiniaturaArchivo(store: store, archivo: a) }.buttonStyle(.plain)
         } else {
-            Button { agregar.camara(tipo: tipo, store: store) } label: {
+            Menu { opcionesAdjuntar(tipo) } label: {
                 Color.clear
                     .aspectRatio(1, contentMode: .fit)
                     .overlay {
                         VStack(spacing: 6) {
-                            Image(systemName: "camera").font(.title2)
-                            Text("Tomar foto de \(tipo.nombre.lowercased())").font(.caption).multilineTextAlignment(.center)
+                            Image(systemName: "paperclip").font(.title2)
+                            Text("Adjuntar foto de \(tipo.nombre.lowercased())").font(.caption).multilineTextAlignment(.center)
                         }
                         .foregroundStyle(.secondary)
                         .padding(8)
@@ -326,6 +345,7 @@ struct SubirArchivoView: View {
         if UIImagePickerController.isSourceTypeAvailable(.camera) { usandoCamara = true } else { eligiendoFoto = true }
     }
     mutating func galeria(tipo: TipoArchivo?) { self.tipo = tipo; eligiendoFoto = true }
+    mutating func archivo(tipo: TipoArchivo?) { self.tipo = tipo; eligiendoArchivo = true }
 
     /// Si hay una foto de antes sin su después, lo más probable es que sea la de después; si no, la de antes.
     /// Se puede cambiar antes de subir.
@@ -356,12 +376,11 @@ struct PresentadorArchivos: ViewModifier {
                 .ignoresSafeArea()
             }
             .photosPicker(isPresented: $agregar.eligiendoFoto, selection: $fotos, matching: .images)
-            .fileImporter(isPresented: $agregar.eligiendoArchivo, allowedContentTypes: [.pdf, .jpeg, .png]) { r in
+            .fileImporter(isPresented: $agregar.eligiendoArchivo, allowedContentTypes: [.pdf, .jpeg, .png, .heic]) { r in
                 guard case .success(let url) = r else { return }
                 let acceso = url.startAccessingSecurityScopedResource()
                 defer { if acceso { url.stopAccessingSecurityScopedResource() } }
                 guard let d = try? Data(contentsOf: url) else { error = "No se pudo leer el archivo."; return }
-                agregar.tipo = nil
                 preparar(d, esPDF: url.pathExtension.lowercased() == "pdf")
             }
             .onChange(of: fotos) { _, item in
@@ -377,21 +396,22 @@ struct PresentadorArchivos: ViewModifier {
             } message: { Text(error ?? "") }
     }
 
-    /// Las imágenes se guardan como JPEG de hasta 3000 px: suficiente para diagnóstico y ligero de subir.
+    /// Las imágenes se guardan como JPEG de hasta 4000 px y calidad alta: conserva el detalle de las
+    /// fotos profesionales sin pasar del límite de 20 MB.
     private func preparar(_ d: Data, esPDF: Bool) {
         let limite = 20 * 1024 * 1024
         if esPDF {
             guard d.count <= limite else { error = "El PDF pesa más de 20 MB."; return }
-            pendiente = Pendiente(datos: d, mime: "application/pdf", ext: "pdf", tipo: .documento)
+            pendiente = Pendiente(datos: d, mime: "application/pdf", ext: "pdf", tipo: agregar.tipo ?? .documento)
             return
         }
         guard let img = UIImage(data: d) else { error = "No se pudo leer la imagen."; return }
         let lado = max(img.size.width, img.size.height)
-        let escala = lado > 3000 ? 3000 / lado : 1
+        let escala = lado > 4000 ? 4000 / lado : 1
         let tam = CGSize(width: img.size.width * escala, height: img.size.height * escala)
         let formato = UIGraphicsImageRendererFormat(); formato.scale = 1
         let final = UIGraphicsImageRenderer(size: tam, format: formato).image { _ in img.draw(in: CGRect(origin: .zero, size: tam)) }
-        guard let jpg = final.jpegData(compressionQuality: 0.85), jpg.count <= limite else {
+        guard let jpg = final.jpegData(compressionQuality: 0.9), jpg.count <= limite else {
             error = "La imagen es demasiado grande."; return
         }
         pendiente = Pendiente(datos: jpg, mime: "image/jpeg", ext: "jpg", tipo: agregar.tipo)
