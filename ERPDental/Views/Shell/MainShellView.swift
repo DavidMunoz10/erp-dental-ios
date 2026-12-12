@@ -10,6 +10,7 @@ struct MainShellView: View {
     @State private var laboratorio = LaboratorioStore()
     @State private var inventario = InventarioStore()
     @State private var casos = CasosStore()
+    @State private var crm = CRMStore()
     @State private var arranco = false
     @Environment(\.scenePhase) private var fase
 
@@ -47,10 +48,12 @@ struct MainShellView: View {
         .environment(laboratorio)
         .environment(inventario)
         .environment(casos)
+        .environment(crm)
         .task { if sesion.puedeVer(.precios) { await precios.cargar() } }
         .task { if sesion.puedeVer(.presupuestos) { await cobros.cargar() } }
         .task { if sesion.puedeVer(.laboratorio) { await laboratorio.cargar() } }
         .task { if sesion.puedeVer(.casosClinicos) { await casos.cargar() } }
+        .task { if sesion.puedeVer(.crm) { await crm.cargar() } }
         .task { if sesion.puedeVer(.inventario) { await inventario.cargar(); await inventario.escucharCambios() } }
         .task {
             // Revisa cada 2 minutos si llegaron historias clínicas nuevas.
@@ -76,6 +79,7 @@ struct MainShellView: View {
         case .reportes: IndicadoresView()
         case .inventario: InventarioView()
         case .casosClinicos: CasosView()
+        case .crm: CRMView()
         default: ModuloPendienteView(modulo: m)
         }
     }
@@ -89,6 +93,7 @@ struct MainShellView: View {
         case .laboratorio: laboratorio.porRevisar.count
         case .inventario: inventario.stockBajo.count
         case .casosClinicos: casos.sinCita.count
+        case .crm: crm.paraHoy.count
         case .precios: precios.pendientes(doctor: sesion.rol == .doctor ? sesion.perfil?.doctorId : nil)
         default: 0
         }

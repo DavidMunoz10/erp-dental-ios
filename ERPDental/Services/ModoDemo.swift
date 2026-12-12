@@ -21,6 +21,9 @@ enum ModoDemo {
             let partes = n.split(separator: " ")
             var p = Paciente(clinicaId: clinicaId, nombre: String(partes[0]), apellidos: String(partes[1]))
             p.telefono = "55 1234 5678"
+            if n == "Romualdo Collazo" { p.fechaNacimiento = Presupuesto.formato.string(from: Date().sumando(.day, 2).sumando(.year, -47)) }
+            if n == "Xcaret Ruiz" { p.comoNosConocio = .google } else if n.hasPrefix("C") || n.hasPrefix("N") { p.comoNosConocio = .recomendacion }
+            else if n.hasPrefix("I") || n.hasPrefix("J") { p.comoNosConocio = .redesSociales }
             if n == "Ceci Gómez" { p.alertaMedica = "Alérgica a la penicilina"; p.fechaNacimiento = "1988-04-12"; p.sexo = .femenino }
             return p
         }
@@ -248,6 +251,24 @@ enum ModoDemo {
             pacientes[1].id: Date().sumando(.day, 6), pacientes[0].id: Date().sumando(.day, 1), pacientes[5].id: Date().sumando(.day, 3),
         ]
         return ([c, d, a, b, e], proximas)
+    }
+
+    static func crm() -> ([UUID: VisitaPaciente], [ContactoCRM]) {
+        func v(_ i: Int, dias: Int, visitas: Int, proxima: Int? = nil) -> (UUID, VisitaPaciente) {
+            (pacientes[i].id, VisitaPaciente(pacienteId: pacientes[i].id, ultimaVisita: Date().sumando(.day, -dias),
+                                              proximaCita: proxima.map { Date().sumando(.day, $0) }, visitas: visitas))
+        }
+        let visitas = Dictionary(uniqueKeysWithValues: [
+            v(0, dias: 1, visitas: 6, proxima: 1), v(1, dias: 20, visitas: 9, proxima: 6), v(2, dias: 3, visitas: 4),
+            v(3, dias: 30, visitas: 3), v(4, dias: 240, visitas: 5), v(5, dias: 2, visitas: 2, proxima: 3),
+            v(6, dias: 45, visitas: 1), v(7, dias: 310, visitas: 2), v(8, dias: 90, visitas: 7), v(9, dias: 200, visitas: 3),
+        ])
+        let contactos = [
+            ContactoCRM(clinicaId: clinicaId, pacienteId: pacientes[9].id, motivo: .recuperar, resultado: .loPensara,
+                        nota: "Pidió que le escribiéramos la próxima semana",
+                        recordarEn: Presupuesto.formato.string(from: Date().sumando(.day, -1)), registradoPor: perfil.id, creadoEn: Date().sumando(.day, -8)),
+        ]
+        return (visitas, contactos)
     }
 }
 #endif
