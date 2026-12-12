@@ -6,8 +6,13 @@ struct ExpedienteView: View {
     @State private var pestana = 0
     @State private var editandoHistoria = false
     @State private var notaAbierta: NotaEvolucion?
+    /// Niños: se abre en dentición temporal.
+    @State private var temporal = false
 
-    init(paciente: Paciente) { _store = State(initialValue: ExpedienteStore(paciente: paciente)) }
+    init(paciente: Paciente) {
+        _store = State(initialValue: ExpedienteStore(paciente: paciente))
+        _temporal = State(initialValue: (paciente.edad ?? 99) < 12)
+    }
 
     /// La versión más reciente del paciente (la alerta puede cambiar al revisar un cuestionario).
     private var paciente: Paciente { agenda.pacientes.first { $0.id == store.paciente.id } ?? store.paciente }
@@ -17,7 +22,9 @@ struct ExpedienteView: View {
             Section {
                 Picker("Sección", selection: $pestana) {
                     Text("Historia").tag(0)
-                    Text("Notas").tag(1)
+                    Text("Dientes").tag(1)
+                    Text("Notas").tag(2)
+                    Text("Archivos").tag(3)
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -26,16 +33,22 @@ struct ExpedienteView: View {
             if let alerta = paciente.alertaMedica, paciente.tieneAlerta {
                 Section { AlertaMedicaBanner(texto: alerta, conFondo: false).filaAlerta() }
             }
-            if pestana == 0 { historia } else { notas }
+            switch pestana {
+            case 0: historia
+            case 1: OdontogramaSecciones(store: store, temporal: $temporal)
+            case 2: notas
+            default: ArchivosSecciones(store: store)
+            }
         }
         .navigationTitle(store.paciente.nombreCompleto)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                if pestana == 0 {
-                    Button(store.historia == nil ? "Llenar" : "Editar") { editandoHistoria = true }
-                } else {
-                    Button("Nueva nota", systemImage: "square.and.pencil") { notaAbierta = nuevaNota() }
+                switch pestana {
+                case 0: Button(store.historia == nil ? "Llenar" : "Editar") { editandoHistoria = true }
+                case 2: Button("Nueva nota", systemImage: "square.and.pencil") { notaAbierta = nuevaNota() }
+                case 3: BotonAgregarArchivo(store: store)
+                default: EmptyView()
                 }
             }
         }

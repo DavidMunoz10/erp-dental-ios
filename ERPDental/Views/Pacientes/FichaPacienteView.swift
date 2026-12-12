@@ -174,7 +174,7 @@ struct FichaPacienteView: View {
                         Label("Expediente clínico", systemImage: "folder.badge.person.crop")
                     }
                 } footer: {
-                    Text("Historia clínica y notas de evolución. Solo doctores y administración.")
+                    Text("Historia clínica, odontograma, notas y archivos. Solo doctores y administración.")
                 }
             }
         }

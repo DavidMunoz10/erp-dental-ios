@@ -15,6 +15,10 @@ final class ExpedienteStore {
     var autores: [UUID: String] = [:]
     var cuestionarios: [Cuestionario] = []
     var porRevisar: [Cuestionario] { cuestionarios.filter(\.porRevisar) }
+    var odontograma: [RegistroDental] = []
+    var archivos: [ArchivoPaciente] = []
+    /// Imágenes ya descargadas (miniaturas y vista completa), por ruta.
+    var imagenes: [String: Data] = [:]
     var cargando = false
     var error: String?
 
@@ -40,7 +44,9 @@ final class ExpedienteStore {
             async let q: [Cuestionario] = supabase.from("cuestionarios")
                 .select("id, paciente_id, cita_id, creado_en, expira_en, abierto_en, enviado_en, respuestas, firma, revisado_en")
                 .eq("paciente_id", value: id).order("creado_en", ascending: false).execute().value
+            async let o = cargarOdontogramaYArchivos()
             let (hs, vs, ns, ps, qs) = try await (h, v, n, p, q)
+            await o
             cuestionarios = qs
             historia = hs.first
             versiones = vs
@@ -149,6 +155,128 @@ final class ExpedienteStore {
         }
     }
 
+    // MARK: Odontograma
+
+    /// Se carga aparte: si falla, el resto del expediente se muestra igual.
+    private func cargarOdontogramaYArchivos() async {
+        let id = paciente.id
+        do {
+            async let o: [RegistroDental] = supabase.from("odontograma").select()
+                .eq("paciente_id", value: id).is("quitado_en", value: nil).order("registrado_en").execute().value
+            async let a: [ArchivoPaciente] = supabase.from("archivos_paciente").select()
+                .eq("paciente_id", value: id).is("quitado_en", value: nil)
+                .order("fecha", ascending: false).order("subido_en", ascending: false).execute().value
+            (odontograma, archivos) = try await (o, a)
+        } catch {
+            self.error = "No se pudo cargar el odontograma ni los archivos: \(error.localizedDescription)"
+        }
+    }
+
+    func registros(de diente: Int) -> [RegistroDental] { odontograma.filter { $0.diente == diente } }
+    var planTratamiento: [RegistroDental] { odontograma.filter { $0.estado == .porHacer }.sorted { $0.diente < $1.diente } }
+
+    func agregar(_ r: RegistroDental) async -> Bool {
+        #if DEBUG
+        if ModoDemo.activo { var n = r; n.registradoEn = Date(); odontograma.append(n); return true }
+        #endif
+        do {
+            let creado: RegistroDental = try await supabase.from("odontograma").insert(RegistroDental.Nuevo(r))
+                .select().single().execute().value
+            odontograma.append(creado)
+            return true
+        } catch {
+            self.error = "No se pudo guardar en el odontograma: \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    func marcarRealizado(_ r: RegistroDental) async {
+        #if DEBUG
+        if ModoDemo.activo {
+            if let i = odontograma.firstIndex(where: { $0.id == r.id }) { odontograma[i].estado = .realizado; odontograma[i].realizadoEn = Date() }
+            return
+        }
+        #endif
+        struct Cambio: Encodable { let estado: EstadoDental }
+        do {
+            let nuevo: RegistroDental = try await supabase.from("odontograma").update(Cambio(estado: .realizado))
+                .eq("id", value: r.id).select().single().execute().value
+            if let i = odontograma.firstIndex(where: { $0.id == r.id }) { odontograma[i] = nuevo }
+        } catch {
+            self.error = "No se pudo marcar como realizado: \(error.localizedDescription)"
+        }
+    }
+
+    /// Lo quita del odontograma. En la base queda guardado quién y cuándo lo quitó.
+    func quitar(_ r: RegistroDental) async {
+        #if DEBUG
+        if ModoDemo.activo { odontograma.removeAll { $0.id == r.id }; return }
+        #endif
+        struct Cambio: Encodable { let quitado_en: Date }
+        do {
+            try await supabase.from("odontograma").update(Cambio(quitado_en: Date())).eq("id", value: r.id).execute()
+            odontograma.removeAll { $0.id == r.id }
+        } catch {
+            self.error = "No se pudo quitar: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: Archivos
+
+    func subirArchivo(datos: Data, mime: String, extension ext: String, tipo: TipoArchivo,
+                      nombre: String?, fecha: Date, nota: String?) async -> Bool {
+        let id = UUID()
+        let ruta = "\(paciente.clinicaId.uuidString.lowercased())/\(paciente.id.uuidString.lowercased())/\(id.uuidString.lowercased()).\(ext)"
+        let dia = fecha.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        let nuevo = ArchivoPaciente(id: id, clinicaId: paciente.clinicaId, pacienteId: paciente.id, ruta: ruta, tipo: tipo,
+                                    nombre: nombre, mime: mime, tamano: datos.count, nota: nota, fecha: dia, subidoEn: Date())
+        #if DEBUG
+        if ModoDemo.activo { imagenes[ruta] = datos; archivos.insert(nuevo, at: 0); return true }
+        #endif
+        do {
+            try await supabase.storage.from("expedientes").upload(ruta, data: datos, options: FileOptions(contentType: mime))
+            struct Nuevo: Encodable {
+                let id: UUID, clinica_id: UUID, paciente_id: UUID, ruta: String, tipo: TipoArchivo
+                let nombre: String?, mime: String, tamano: Int, nota: String?, fecha: String
+            }
+            let creado: ArchivoPaciente = try await supabase.from("archivos_paciente")
+                .insert(Nuevo(id: id, clinica_id: paciente.clinicaId, paciente_id: paciente.id, ruta: ruta, tipo: tipo,
+                              nombre: nombre, mime: mime, tamano: datos.count, nota: nota, fecha: dia))
+                .select().single().execute().value
+            imagenes[ruta] = datos
+            archivos.insert(creado, at: 0)
+            archivos.sort { ($0.fecha, $0.subidoEn ?? .distantPast) > ($1.fecha, $1.subidoEn ?? .distantPast) }
+            return true
+        } catch {
+            self.error = "No se pudo subir el archivo: \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    /// Descarga el archivo (con la sesión del usuario; el bucket es privado).
+    func datos(de a: ArchivoPaciente) async -> Data? {
+        if let d = imagenes[a.ruta] { return d }
+        #if DEBUG
+        if ModoDemo.activo { return nil }
+        #endif
+        guard let d = try? await supabase.storage.from("expedientes").download(path: a.ruta) else { return nil }
+        imagenes[a.ruta] = d
+        return d
+    }
+
+    func quitar(_ a: ArchivoPaciente) async {
+        #if DEBUG
+        if ModoDemo.activo { archivos.removeAll { $0.id == a.id }; return }
+        #endif
+        struct Cambio: Encodable { let quitado_en: Date }
+        do {
+            try await supabase.from("archivos_paciente").update(Cambio(quitado_en: Date())).eq("id", value: a.id).execute()
+            archivos.removeAll { $0.id == a.id }
+        } catch {
+            self.error = "No se pudo quitar el archivo: \(error.localizedDescription)"
+        }
+    }
+
     private func reemplazar(_ n: NotaEvolucion) {
         if let i = notas.firstIndex(where: { $0.id == n.id }) { notas[i] = n } else { notas.append(n) }
         notas.sort { $0.fecha > $1.fecha }
@@ -172,6 +300,16 @@ final class ExpedienteStore {
                           indicaciones: "Ibuprofeno 400 mg c/8 h por 3 días", firmadaEn: Date().addingTimeInterval(-86400 * 30)),
         ]
         autores = [ModoDemo.perfil.id: ModoDemo.perfil.nombre]
+        let base = RegistroDental(clinicaId: paciente.clinicaId, pacienteId: paciente.id, diente: 46,
+                                  condicion: .endodoncia, estado: .realizado, registradoEn: Date().addingTimeInterval(-86400 * 30))
+        odontograma = [
+            base,
+            { var r = base; r.id = UUID(); r.diente = 46; r.condicion = .corona; r.estado = .porHacer; return r }(),
+            { var r = base; r.id = UUID(); r.diente = 16; r.caras = [.o, .m]; r.condicion = .resina; r.estado = .existente; return r }(),
+            { var r = base; r.id = UUID(); r.diente = 25; r.caras = [.d]; r.condicion = .caries; r.estado = .porHacer; return r }(),
+            { var r = base; r.id = UUID(); r.diente = 38; r.condicion = .ausente; r.estado = .existente; return r }(),
+            { var r = base; r.id = UUID(); r.diente = 48; r.condicion = .extraccion; r.estado = .porHacer; return r }(),
+        ]
         cuestionarios = [Cuestionario(
             id: UUID(), pacienteId: paciente.id, creadoEn: Date().addingTimeInterval(-86400 * 2),
             expiraEn: Date().addingTimeInterval(86400 * 5), abiertoEn: Date().addingTimeInterval(-86400),
