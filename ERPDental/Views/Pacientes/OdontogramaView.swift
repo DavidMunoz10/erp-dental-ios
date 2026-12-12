@@ -20,7 +20,7 @@ struct OdontogramaSecciones: View {
             OdontogramaGrafico(store: store, temporal: temporal) { dienteAbierto = $0 }
                 .padding(.vertical, 8)
         } footer: {
-            Text("Toca un diente para registrar o ver lo que tiene. Rojo: por hacer. Azul: ya lo tenía o ya se hizo.")
+            Text("Toca un diente para ver o registrar lo que tiene. Rojo: hay algo por hacer. Azul: ya lo tenía o ya se hizo. Borde punteado: ausente.")
         }
 
         Section("Plan de tratamiento") {
@@ -42,53 +42,133 @@ struct OdontogramaSecciones: View {
     }
 }
 
-/// Las dos arcadas con sus 5 caras por diente.
+/// Las dos arcadas dibujadas como se ven en la boca: superior arriba (incisivos arriba),
+/// inferior abajo. La derecha del paciente queda a la izquierda de la pantalla, como al verlo de frente.
 struct OdontogramaGrafico: View {
     let store: ExpedienteStore
     let temporal: Bool
     var alTocar: (Diente) -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
-            arcada(superior: true)
-            Divider()
-            arcada(superior: false)
-        }
-    }
-
-    private func arcada(superior: Bool) -> some View {
-        let (izq, der) = Diente.arcada(superior: superior, temporal: temporal)
-        return HStack(spacing: 0) {
-            fila(izq, superior: superior)
-            Rectangle().fill(.separator).frame(width: 1).padding(.horizontal, 3)
-            fila(der, superior: superior)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func fila(_ dientes: [Diente], superior: Bool) -> some View {
-        HStack(spacing: 2) {
-            ForEach(dientes) { d in
-                Button { alTocar(d) } label: {
-                    VStack(spacing: 3) {
-                        if superior { numero(d) }
-                        DienteFigura(diente: d, registros: store.registros(de: d.numero))
-                            .aspectRatio(1, contentMode: .fit)
-                        if !superior { numero(d) }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Diente \(d.numero), \(d.nombre)")
-                .accessibilityValue(store.registros(de: d.numero).map(\.descripcion).joined(separator: "; "))
+        VStack(spacing: 6) {
+            ArcadaDental(store: store, superior: true, temporal: temporal, alTocar: alTocar)
+            HStack {
+                Text("Derecha del paciente")
+                Spacer()
+                Text("Izquierda del paciente")
             }
+            .font(.caption2).foregroundStyle(.secondary)
+            .overlay { Rectangle().fill(.separator).frame(height: 1).padding(.horizontal, 120) }
+            ArcadaDental(store: store, superior: false, temporal: temporal, alTocar: alTocar)
         }
+        .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)
     }
+}
 
-    private func numero(_ d: Diente) -> some View {
-        Text("\(d.numero)").font(.system(size: 10, weight: .medium)).monospacedDigit()
-            .foregroundStyle(store.registros(de: d.numero).isEmpty ? .secondary : .primary)
-            .minimumScaleFactor(0.6).lineLimit(1)
+/// Una arcada en forma de herradura, con cada diente del tamaño que le toca (los molares más grandes).
+struct ArcadaDental: View {
+    let store: ExpedienteStore
+    let superior: Bool
+    let temporal: Bool
+    var alTocar: (Diente) -> Void
+
+    private struct Colocado { let diente: Diente; let centro: CGPoint; let tam: CGFloat }
+
+    var body: some View {
+        GeometryReader { geo in
+            let colocados = posiciones(en: geo.size)
+            ZStack {
+                VStack(spacing: 2) {
+                    Text(superior ? "Arriba" : "Abajo").font(.subheadline.weight(.semibold))
+                    Text(superior ? "Maxilar superior" : "Maxilar inferior").font(.caption2).foregroundStyle(.secondary)
+                }
+                .position(x: geo.size.width / 2, y: geo.size.height * (superior ? 0.6 : 0.4))
+                ForEach(colocados, id: \.diente.numero) { c in
+                    BotonDiente(diente: c.diente, registros: store.registros(de: c.diente.numero), tam: c.tam) {
+                        alTocar(c.diente)
+                    }
+                    .position(c.centro)
+                }
+            }
+        }
+        .aspectRatio(temporal ? 1.4 : 1.12, contentMode: .fit)
+    }
+
+    /// Ancho relativo de cada diente, del central (1) al último molar.
+    private var anchos: [CGFloat] {
+        temporal ? [0.85, 0.8, 0.9, 1.05, 1.15] : [0.85, 0.78, 0.88, 0.88, 0.88, 1.12, 1.08, 1.0]
+    }
+
+    private func posiciones(en size: CGSize) -> [Colocado] {
+        let (izq, der) = Diente.arcada(superior: superior, temporal: temporal)
+        let dientes = izq + der                       // de la derecha del paciente a su izquierda
+        let pesos = izq.map { anchos[$0.posicion - 1] } + der.map { anchos[$0.posicion - 1] }
+        let margen: CGFloat = min(size.width, size.height) * 0.075
+        let cx = size.width / 2
+        let a = size.width / 2 - margen
+        let b = size.height - margen * 2
+        let cy = superior ? size.height - margen : margen
+        // Puntos de la media elipse y su longitud acumulada, para repartir los dientes por tamaño.
+        let n = 240
+        var puntos: [CGPoint] = []
+        var acumulado: [CGFloat] = [0]
+        for k in 0...n {
+            let t = CGFloat.pi * CGFloat(k) / CGFloat(n)
+            let p = CGPoint(x: cx - a * cos(t), y: cy + (superior ? -1 : 1) * b * sin(t))
+            if let u = puntos.last { acumulado.append(acumulado.last! + hypot(p.x - u.x, p.y - u.y)) }
+            puntos.append(p)
+        }
+        let total = acumulado.last!
+        let espacioLineaMedia: CGFloat = 0.15
+        let unidades = pesos.reduce(0, +) + espacioLineaMedia
+        let escala = total / unidades
+        var recorrido: CGFloat = 0
+        var res: [Colocado] = []
+        for (i, d) in dientes.enumerated() {
+            if i == izq.count { recorrido += espacioLineaMedia * escala }
+            let centro = recorrido + pesos[i] * escala / 2
+            recorrido += pesos[i] * escala
+            let k = acumulado.firstIndex { $0 >= centro } ?? n
+            res.append(Colocado(diente: d, centro: puntos[k], tam: min(pesos[i] * escala * 0.9, 56)))
+        }
+        return res
+    }
+}
+
+/// Un diente tocable: número grande y color según lo que tiene.
+struct BotonDiente: View {
+    let diente: Diente
+    let registros: [RegistroDental]
+    let tam: CGFloat
+    var accion: () -> Void
+
+    private var pendiente: Bool { registros.contains { $0.estado == .porHacer } }
+    private var ausente: Bool { registros.contains { $0.condicion == .ausente && $0.estado != .porHacer } }
+    private var color: Color? { registros.isEmpty ? nil : (pendiente ? .red : .blue) }
+
+    var body: some View {
+        Button(action: accion) {
+            let forma = RoundedRectangle(cornerRadius: tam * (diente.anterior ? 0.45 : 0.3))
+            ZStack {
+                forma.fill(color.map { AnyShapeStyle($0.opacity(0.15)) } ?? AnyShapeStyle(Color(.secondarySystemFill)))
+                forma.strokeBorder(color ?? Color(.separator),
+                                   style: StrokeStyle(lineWidth: color == nil ? 1 : 2, dash: ausente ? [3, 3] : []))
+                Text("\(diente.numero)")
+                    .font(.system(size: tam * 0.36, weight: registros.isEmpty ? .regular : .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(ausente ? .secondary : .primary)
+                if pendiente {
+                    Circle().fill(.red).frame(width: tam * 0.22, height: tam * 0.22)
+                        .offset(x: tam * 0.36, y: -tam * 0.36)
+                }
+            }
+            .frame(width: tam, height: tam)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Diente \(diente.numero), \(diente.nombre)")
+        .accessibilityValue(registros.isEmpty ? "Sin registros" : registros.map(\.descripcion).joined(separator: "; "))
     }
 }
 
