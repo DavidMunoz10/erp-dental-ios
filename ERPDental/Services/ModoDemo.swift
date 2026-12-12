@@ -25,6 +25,20 @@ enum ModoDemo {
             return p
         }
 
+    static func precios() -> [Precio] {
+        let d = doctores[0].id
+        let ejemplo: [(String, Decimal?, Decimal?)] = [
+            ("consulta", 500, nil), ("limpieza", 800, 120), ("resina_1", 1_000, 180), ("resina_2", 1_400, 450),
+            ("endo_molar", 4_500, 900), ("corona_zirconia", 6_500, 3_200), ("blanqueamiento", nil, nil),
+            ("extraccion_simple", nil, nil), ("fotos_profesionales", nil, nil),
+        ]
+        return ejemplo.compactMap { c, p, m in
+            guard let it = CatalogoProcedimientos.items.first(where: { $0.clave == c }) else { return nil }
+            return Precio(clinicaId: clinicaId, doctorId: d, clave: c, especialidad: it.especialidad, nombre: it.nombre,
+                          precio: p, costoMaterial: m)
+        }
+    }
+
     static func citas() -> [Cita] {
         let cal = Calendar.clinica
         let hoy = Date().inicioDelDia()

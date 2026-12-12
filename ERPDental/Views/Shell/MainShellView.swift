@@ -5,6 +5,7 @@ struct MainShellView: View {
     @State private var seleccion: Modulo? = .agenda
     @State private var columnas: NavigationSplitViewVisibility = .automatic
     @State private var store = AgendaStore()
+    @State private var precios = PreciosStore()
     @Environment(\.scenePhase) private var fase
 
     var body: some View {
@@ -16,7 +17,7 @@ struct MainShellView: View {
                         Section(titulo) {
                             ForEach(visibles) { m in
                                 Label(m.titulo, systemImage: m.icono)
-                                    .badge(m == .pacientes ? store.porRevisar.count : 0)
+                                    .badge(insignia(m))
                                     .tag(m)
                             }
                         }
@@ -32,6 +33,8 @@ struct MainShellView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .environment(store)
+        .environment(precios)
+        .task { if sesion.puedeVer(.precios) { await precios.cargar() } }
         .task {
             // Revisa cada 2 minutos si llegaron historias clínicas nuevas.
             while !Task.isCancelled {
@@ -48,7 +51,17 @@ struct MainShellView: View {
         case .agenda: AgendaView()
         case .pacientes: PacientesView()
         case .administracion: AdministracionView()
+        case .precios: PreciosView()
         default: ModuloPendienteView(modulo: m)
+        }
+    }
+
+    /// Número junto al módulo: historias por revisar, o procedimientos sin precio del doctor.
+    private func insignia(_ m: Modulo) -> Int {
+        switch m {
+        case .pacientes: store.porRevisar.count
+        case .precios: precios.pendientes(doctor: sesion.rol == .doctor ? sesion.perfil?.doctorId : nil)
+        default: 0
         }
     }
 

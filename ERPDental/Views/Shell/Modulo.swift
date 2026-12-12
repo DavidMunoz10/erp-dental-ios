@@ -2,7 +2,7 @@ import Foundation
 
 /// Módulos del ERP. `roles` define quién los ve en el menú.
 enum Modulo: String, CaseIterable, Identifiable, Hashable {
-    case dashboard, agenda, pacientes, casosClinicos, presupuestos, laboratorio, tesoreria,
+    case dashboard, agenda, pacientes, casosClinicos, presupuestos, precios, laboratorio, tesoreria,
          inventario, recordatorios, crm, reportes, administracion, configuracion
 
     var id: String { rawValue }
@@ -14,6 +14,7 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         case .pacientes: "Pacientes"
         case .casosClinicos: "Casos clínicos"
         case .presupuestos: "Presupuestos"
+        case .precios: "Precios"
         case .laboratorio: "Laboratorio"
         case .tesoreria: "Tesorería"
         case .inventario: "Inventario"
@@ -32,6 +33,7 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         case .pacientes: "person.2"
         case .casosClinicos: "cross.case"
         case .presupuestos: "doc.text"
+        case .precios: "tag"
         case .laboratorio: "flask"
         case .tesoreria: "banknote"
         case .inventario: "shippingbox"
@@ -47,7 +49,7 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .dashboard, .agenda, .configuracion: Set(Rol.allCases)
         case .pacientes, .recordatorios: [.admin, .recepcion, .doctor]
-        case .casosClinicos, .laboratorio: [.admin, .doctor]
+        case .casosClinicos, .laboratorio, .precios: [.admin, .doctor]
         case .presupuestos, .crm: [.admin, .recepcion, .doctor]
         case .tesoreria, .reportes, .administracion: [.admin]
         case .inventario: [.admin, .asistente, .recepcion]
@@ -57,7 +59,7 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
     /// Agrupación del menú lateral.
     static let secciones: [(String, [Modulo])] = [
         ("Operación", [.dashboard, .agenda, .pacientes, .casosClinicos, .presupuestos, .laboratorio]),
-        ("Negocio", [.tesoreria, .inventario, .recordatorios, .crm, .reportes]),
+        ("Negocio", [.precios, .tesoreria, .inventario, .recordatorios, .crm, .reportes]),
         ("Sistema", [.administracion, .configuracion]),
     ]
 }
