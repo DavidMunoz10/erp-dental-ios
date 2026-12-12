@@ -105,6 +105,8 @@ struct DashboardView: View {
     @Environment(CobrosStore.self) private var cobros
     @Environment(SesionStore.self) private var sesion
     @Environment(LaboratorioStore.self) private var lab
+    @Environment(InventarioStore.self) private var inv
+    @State private var productoAbierto: UUID?
     @State private var ordenAbierta: UUID?
     @State private var pacienteAbierto: UUID?
     @State private var presupuestoAbierto: Presupuesto?
@@ -175,6 +177,18 @@ struct DashboardView: View {
                 }
             }
 
+            if sesion.puedeVer(.inventario), !inv.stockBajo.isEmpty {
+                Section {
+                    ForEach(inv.stockBajo.prefix(5)) { p in
+                        Button { productoAbierto = p.id } label: { FilaProducto(producto: p) }.tint(.primary)
+                    }
+                } header: {
+                    Text("Por pedir")
+                } footer: {
+                    Text(inv.stockBajo.count > 5 ? "Y \(inv.stockBajo.count - 5) más en Inventario." : "Material en su mínimo o agotado.")
+                }
+            }
+
             if !cobrosHoy.isEmpty {
                 Section("Cobros de hoy y atrasados") {
                     ForEach(cobrosHoy) { c in
@@ -188,6 +202,7 @@ struct DashboardView: View {
         .navigationTitle("Dashboard")
         .navigationDestination(item: $pacienteAbierto) { id in FichaPacienteView(pacienteId: id) }
         .navigationDestination(item: $ordenAbierta) { id in OrdenLabView(ordenId: id) }
+        .navigationDestination(item: $productoAbierto) { id in ProductoView(productoId: id) }
         .sheet(item: $presupuestoAbierto) { pr in
             if let p = agenda.paciente(pr.pacienteId) { PresupuestoView(paciente: p, presupuesto: pr) }
         }

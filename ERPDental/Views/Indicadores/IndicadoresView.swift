@@ -6,6 +6,7 @@ import Charts
 struct IndicadoresView: View {
     @Environment(CobrosStore.self) private var cobros
     @Environment(LaboratorioStore.self) private var lab
+    @Environment(InventarioStore.self) private var inv
     @Environment(AgendaStore.self) private var agenda
     @Environment(SesionStore.self) private var sesion
     @State private var ind = IndicadoresStore()
@@ -137,6 +138,7 @@ struct IndicadoresView: View {
         }
         .navigationTitle("Indicadores")
         .navigationDestination(for: OrdenLab.self) { o in OrdenLabView(ordenId: o.id) }
+        .navigationDestination(for: Producto.self) { p in ProductoView(productoId: p.id) }
         .task {
             await ind.cargar()
             if !cobros.cargado { await cobros.cargar() }
@@ -310,9 +312,19 @@ struct IndicadoresView: View {
     }
 
     @ViewBuilder private var inventario: some View {
-        Section("Stock bajo") {
-            Label("Se activa cuando hagamos Inventario", systemImage: "shippingbox")
-                .foregroundStyle(.secondary)
+        Section {
+            if inv.stockBajo.isEmpty {
+                Label(inv.activos.isEmpty ? "Aún no hay productos en Inventario" : "Todo arriba de su mínimo", systemImage: "shippingbox")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(inv.stockBajo) { p in NavigationLink(value: p) { FilaProducto(producto: p) } }
+        } header: {
+            Text("Stock bajo")
+        } footer: {
+            if !inv.stockBajo.isEmpty, sesion.veTotalesDinero {
+                let costo = inv.stockBajo.reduce(Decimal(0)) { $0 + $1.sugeridoPedir * ($1.costoUnitario ?? 0) }
+                if costo > 0 { Text("Reponerlo cuesta alrededor de \(Dinero.texto(costo)).") }
+            }
         }
     }
 

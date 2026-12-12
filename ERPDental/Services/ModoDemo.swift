@@ -193,5 +193,35 @@ enum ModoDemo {
         }
         return (citas, gastos, altas, pagos)
     }
+
+    static func inventario() -> ([Producto], [UUID: [MovimientoInventario]]) {
+        let datos: [(String, CategoriaProducto, String, Decimal, Decimal, Decimal, String)] = [
+            ("Anestesia lidocaína 2%", .anestesia, "cartucho", 12, 50, 9, "Dental Depot"),
+            ("Agujas cortas 30G", .anestesia, "caja", 1, 3, 180, "Dental Depot"),
+            ("Resina A2 Filtek", .resinas, "jeringa", 2, 4, 650, "3M"),
+            ("Resina A3 Filtek", .resinas, "jeringa", 6, 4, 650, "3M"),
+            ("Adhesivo Single Bond", .resinas, "frasco", 0, 1, 1_450, "3M"),
+            ("Guantes nitrilo M", .consumible, "caja", 8, 5, 210, "Medline"),
+            ("Cubrebocas", .consumible, "caja", 3, 4, 95, "Medline"),
+            ("Eyectores de saliva", .consumible, "bolsa", 7, 3, 85, "Dental Depot"),
+            ("Limas K #15", .endodoncia, "caja", 4, 2, 320, "Dentsply"),
+            ("Alginato", .protesis, "bolsa", 2, 2, 260, "Zhermack"),
+            ("Brackets metálicos", .ortodoncia, "kit", 5, 2, 900, "Ortho Mx"),
+            ("Bolsas de esterilización", .limpieza, "caja", 9, 3, 240, "Medline"),
+        ]
+        var movs: [UUID: [MovimientoInventario]] = [:]
+        let productos = datos.map { d in
+            var p = Producto(clinicaId: clinicaId, nombre: d.0, categoria: d.1, unidad: d.2, stock: d.3, minimo: d.4, costoUnitario: d.5, proveedor: d.6)
+            p.actualizadoEn = Date().sumando(.day, -Int.random(in: 0...6))
+            movs[p.id] = [
+                MovimientoInventario(clinicaId: clinicaId, productoId: p.id, tipo: .salida, cantidad: 1, nota: "Consulta",
+                                     pacienteId: pacientes[0].id, stockResultante: d.3, registradoPor: perfil.id, creadoEn: Date().sumando(.hour, -5)),
+                MovimientoInventario(clinicaId: clinicaId, productoId: p.id, tipo: .entrada, cantidad: d.3 + 1, costoUnitario: d.5,
+                                     nota: "Pedido \(d.6)", stockResultante: d.3 + 1, registradoPor: perfil.id, creadoEn: Date().sumando(.day, -12)),
+            ]
+            return p
+        }
+        return (productos, movs)
+    }
 }
 #endif

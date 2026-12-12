@@ -27,6 +27,7 @@
 		3349890E8A0DD561E25423E2 /* Modulo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F79D6B3B5E363F40CFA3F1 /* Modulo.swift */; };
 		360F56E0DAFBA3CD026DDF4E /* CuestionarioEnlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */; };
 		461168D19EDF65A786899452 /* Laboratorio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D516DAB019A698E2447722E /* Laboratorio.swift */; };
+		46DE8F375836570304407C4E /* InventarioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C1614A0DEF5A3C526B7A4D /* InventarioStore.swift */; };
 		4F669751F850BF1B4E0CE9CE /* IndicadoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD6AD2B7E8975C6747C0A038 /* IndicadoresView.swift */; };
 		5286467926CF6512321893A8 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02BE5E7FAD6635204BE2F870 /* DashboardView.swift */; };
 		59DCD63554F988ECE5970CE3 /* ProgramacionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */; };
@@ -51,6 +52,8 @@
 		A11EB9DF7BDE3993E81C952A /* OrdenLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6200FBD5CCFF185E9881495 /* OrdenLabView.swift */; };
 		A1B71E9A7234964AAEC858D6 /* TesoreriaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DEA491B378269BA74F2818C /* TesoreriaView.swift */; };
 		B81B7A7BC715389C1F72E37A /* PacienteFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */; };
+		C65116EE6578F082DCBB205D /* Inventario.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDDC8CCE4178D130C156494 /* Inventario.swift */; };
+		CE9F9338F5960D99FCF76B58 /* InventarioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3868D51423BB9BA52E290117 /* InventarioView.swift */; };
 		D6237A6353026891A0E63BE9 /* AgendaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93947F670825C2FC4001E44E /* AgendaStore.swift */; };
 		D72ED1D9CAC492609B09A32A /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6789A68527FB1A190EF1ABDB /* LoginView.swift */; };
 		DA42E5153F41A9BD29C7F008 /* CitaFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78D7FE6EC33DA33B2738991 /* CitaFormView.swift */; };
@@ -70,6 +73,7 @@
 		1C40412858903F9C6D14340D /* FichaPacienteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FichaPacienteView.swift; sourceTree = "<group>"; };
 		36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramacionView.swift; sourceTree = "<group>"; };
 		380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Modelos.swift; sourceTree = "<group>"; };
+		3868D51423BB9BA52E290117 /* InventarioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventarioView.swift; sourceTree = "<group>"; };
 		3A3740ADD866521641C7A651 /* IndicadoresStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndicadoresStore.swift; sourceTree = "<group>"; };
 		3D516DAB019A698E2447722E /* Laboratorio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Laboratorio.swift; sourceTree = "<group>"; };
 		47AEF5C17BADFD85C50E3E32 /* MainShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainShellView.swift; sourceTree = "<group>"; };
@@ -111,8 +115,10 @@
 		D1BE43689ED52A014007F27F /* Expediente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expediente.swift; sourceTree = "<group>"; };
 		D6A627912FA8D6B96F3EF526 /* ERPDentalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ERPDentalApp.swift; sourceTree = "<group>"; };
 		E404F03911E3C6D3B8C762A0 /* PresupuestoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresupuestoView.swift; sourceTree = "<group>"; };
+		E6C1614A0DEF5A3C526B7A4D /* InventarioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventarioStore.swift; sourceTree = "<group>"; };
 		E7190E6CB6DE97EDA508FD8A /* Pago.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pago.swift; sourceTree = "<group>"; };
 		E8D69210C2CA3067DC536833 /* OdontogramaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdontogramaView.swift; sourceTree = "<group>"; };
+		EDDDC8CCE4178D130C156494 /* Inventario.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inventario.swift; sourceTree = "<group>"; };
 		F3ADCCB06460F547240D10D7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F6200FBD5CCFF185E9881495 /* OrdenLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdenLabView.swift; sourceTree = "<group>"; };
 		FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacienteFormView.swift; sourceTree = "<group>"; };
@@ -138,6 +144,7 @@
 				C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */,
 				8318BE50A52A8812A93631A1 /* ExpedienteStore.swift */,
 				3A3740ADD866521641C7A651 /* IndicadoresStore.swift */,
+				E6C1614A0DEF5A3C526B7A4D /* InventarioStore.swift */,
 				CB556D24D46E01AD78AE287A /* LaboratorioStore.swift */,
 				AC014CABE6D90BDD1E878101 /* ModoDemo.swift */,
 				67C9628E0ECCF9FB99209E43 /* PreciosStore.swift */,
@@ -249,6 +256,7 @@
 				7FF696486FC8DB3B03DADCC2 /* Caja.swift */,
 				AA06D0A8FCC0CC41DF8C3B04 /* Cuota.swift */,
 				D1BE43689ED52A014007F27F /* Expediente.swift */,
+				EDDDC8CCE4178D130C156494 /* Inventario.swift */,
 				3D516DAB019A698E2447722E /* Laboratorio.swift */,
 				380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */,
 				9A1A23DD539F2C4AAFCEA9FF /* Odontograma.swift */,
@@ -267,6 +275,7 @@
 				130772D3F691A1D5C9BDD1C2 /* Cobros */,
 				D935BDB53FD5EA87AFA1CCE3 /* Dashboard */,
 				E4572492B112B1F6CB2B2BAA /* Indicadores */,
+				CA373C64F885BE102DC39674 /* Inventario */,
 				864E05ACE3847B5BCD864CA9 /* Laboratorio */,
 				099BFDAD44867A598F6D8FC1 /* Login */,
 				8191C7532DF191F41F8B00A1 /* Pacientes */,
@@ -301,6 +310,14 @@
 				0DEA491B378269BA74F2818C /* TesoreriaView.swift */,
 			);
 			path = Tesoreria;
+			sourceTree = "<group>";
+		};
+		CA373C64F885BE102DC39674 /* Inventario */ = {
+			isa = PBXGroup;
+			children = (
+				3868D51423BB9BA52E290117 /* InventarioView.swift */,
+			);
+			path = Inventario;
 			sourceTree = "<group>";
 		};
 		D935BDB53FD5EA87AFA1CCE3 /* Dashboard */ = {
@@ -440,6 +457,9 @@
 				9ABC7F91121DC7FF7E0FAE17 /* HistorialCambiosView.swift in Sources */,
 				204B13F4E803A1019CEE3C67 /* IndicadoresStore.swift in Sources */,
 				4F669751F850BF1B4E0CE9CE /* IndicadoresView.swift in Sources */,
+				C65116EE6578F082DCBB205D /* Inventario.swift in Sources */,
+				46DE8F375836570304407C4E /* InventarioStore.swift in Sources */,
+				CE9F9338F5960D99FCF76B58 /* InventarioView.swift in Sources */,
 				461168D19EDF65A786899452 /* Laboratorio.swift in Sources */,
 				E984A31BF8FD484BB77DB5E5 /* LaboratorioStore.swift in Sources */,
 				72B1897104AB04EA578F682B /* LaboratorioView.swift in Sources */,

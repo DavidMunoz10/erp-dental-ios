@@ -55,7 +55,7 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         case .presupuestos, .crm: [.admin, .recepcion, .doctor]
         case .tesoreria, .reportes: [.admin, .doctor]
         case .administracion: [.admin]
-        case .inventario: [.admin, .asistente, .recepcion]
+        case .inventario: [.admin, .doctor, .recepcion]
         }
     }
 
