@@ -42,7 +42,9 @@
   .sino button.on { background: var(--tarjeta); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
   .sino button.on[data-v="true"] { color: var(--rojo); }
   .telefono { display: flex; align-items: center; gap: 10px; }
-  .telefono select { width: auto; flex-shrink: 0; background: var(--fondo); border-radius: 10px; padding: 6px 10px; font-size: 16px; }
+  /* Ancho fijo: Safari mide el select por la opción más larga ("San Vicente y las Granadinas") y empuja el número fuera de la pantalla. */
+  .telefono select { flex: 0 0 92px; width: 92px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: var(--fondo); border-radius: 10px; padding: 6px 10px; font-size: 16px; }
   .telefono input { flex: 1; min-width: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   .chips button { background: var(--fondo); }
