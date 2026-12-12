@@ -7,6 +7,7 @@ struct IndicadoresView: View {
     @Environment(CobrosStore.self) private var cobros
     @Environment(LaboratorioStore.self) private var lab
     @Environment(InventarioStore.self) private var inv
+    @Environment(CasosStore.self) private var casos
     @Environment(AgendaStore.self) private var agenda
     @Environment(SesionStore.self) private var sesion
     @State private var ind = IndicadoresStore()
@@ -40,8 +41,9 @@ struct IndicadoresView: View {
     enum ListaFoco: Identifiable {
         case presupuestos(String, String, [(Presupuesto, Decimal)])
         case ordenes([OrdenLab])
+        case casos([CasoClinico])
         var id: String {
-            switch self { case .presupuestos(let t, _, _): t; case .ordenes: "lab" }
+            switch self { case .presupuestos(let t, _, _): t; case .ordenes: "lab"; case .casos: "casos" }
         }
     }
 
@@ -98,6 +100,14 @@ struct IndicadoresView: View {
                               + (repetidos > 0 ? "\(repetidos) \(repetidos == 1 ? "paciente ha faltado" : "pacientes han faltado") 2 veces o más: pídeles confirmar un día antes." : "Recordar un día antes reduce las faltas."),
                           accion: nil))
         }
+        // 4b. Casos clínicos activos sin cita
+        if !casos.sinCita.isEmpty {
+            let n = casos.sinCita.count
+            f.append(Foco(id: "casos", icono: "cross.case", valor: "\(n)",
+                          titulo: n == 1 ? "Tratamiento largo sin cita agendada" : "Tratamientos largos sin cita agendada",
+                          detalle: "Casos clínicos activos (ortodoncia, implantes…) sin próxima cita. Si no se agendan, el tratamiento se queda a medias.",
+                          accion: { lista = .casos(casos.sinCita) }))
+        }
         // 5. Laboratorio
         if !lab.porRevisar.isEmpty {
             f.append(Foco(id: "lab", icono: "flask", valor: "\(lab.porRevisar.count)",
@@ -143,6 +153,7 @@ struct IndicadoresView: View {
             await ind.cargar()
             if !cobros.cargado { await cobros.cargar() }
             if !lab.cargado { await lab.cargar() }
+            if !casos.cargado { await casos.cargar() }
         }
         .refreshable { await ind.cargar(); await cobros.cargar(); await lab.cargar() }
         .sheet(isPresented: $verCobranza) { DetalleDashboardView(tipo: .cobrar) }
@@ -399,9 +410,12 @@ struct ListaFocoView: View {
                     }
                 case .ordenes(let ordenes):
                     ForEach(ordenes) { o in NavigationLink(value: o) { FilaOrdenLab(orden: o, mostrarLab: true) } }
+                case .casos(let lista):
+                    ForEach(lista) { c in NavigationLink(value: c) { FilaCaso(caso: c, alerta: "Sin cita agendada") } }
                 }
             }
-            .navigationTitle({ if case .presupuestos(let t, _, _) = lista { return t } else { return "Laboratorio" } }())
+            .navigationTitle({ switch lista { case .presupuestos(let t, _, _): t; case .ordenes: "Laboratorio"; case .casos: "Casos sin cita" } }())
+            .navigationDestination(for: CasoClinico.self) { c in CasoView(casoId: c.id) }
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: OrdenLab.self) { o in OrdenLabView(ordenId: o.id) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar", systemImage: "xmark") { dismiss() } } }

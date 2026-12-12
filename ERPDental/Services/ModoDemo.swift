@@ -223,5 +223,31 @@ enum ModoDemo {
         }
         return (productos, movs)
     }
+
+    static func casos() -> ([CasoClinico], [UUID: Date]) {
+        func caso(_ p: Int, _ d: Int, _ tipo: TipoCaso, _ titulo: String, hechas: Int, inicio: Int, fin: Int?, toque: Int) -> CasoClinico {
+            var c = CasoClinico(clinicaId: clinicaId, pacienteId: pacientes[p].id, doctorId: doctores[d].id)
+            c.tipo = tipo; c.titulo = titulo
+            c.inicio = Presupuesto.formato.string(from: Date().sumando(.day, -inicio))
+            c.finEstimado = fin.map { Presupuesto.formato.string(from: Date().sumando(.day, $0)) }
+            c.creadoEn = Date().sumando(.day, -inicio); c.actualizadoEn = Date().sumando(.day, -toque)
+            c.fases = tipo.plantilla.enumerated().map { i, n in
+                FaseCaso(clinicaId: clinicaId, casoId: c.id, orden: i, nombre: n,
+                         hechaEn: i < hechas ? Date().sumando(.day, -inicio + i * 20) : nil, hechaPor: i < hechas ? perfil.id : nil)
+            }
+            return c
+        }
+        var a = caso(1, 2, .ortodoncia, "Brackets superiores e inferiores", hechas: 2, inicio: 150, fin: 400, toque: 12)
+        a.siguientePaso = "Cambio de arco en el próximo control"
+        let b = caso(3, 0, .implantes, "Implante pieza 36", hechas: 2, inicio: 120, fin: 20, toque: 45)
+        let c = caso(0, 1, .rehabilitacion, "Coronas de zirconia 11 y 21", hechas: 3, inicio: 40, fin: 10, toque: 3)
+        let d = caso(5, 0, .endodoncia, "Endodoncia 46", hechas: 1, inicio: 10, fin: 30, toque: 2)
+        var e = caso(8, 3, .estetica, "Carillas de resina", hechas: 4, inicio: 90, fin: nil, toque: 30)
+        e.estado = .terminado; e.cerradoEn = Date().sumando(.day, -30)
+        let proximas: [UUID: Date] = [
+            pacientes[1].id: Date().sumando(.day, 6), pacientes[0].id: Date().sumando(.day, 1), pacientes[5].id: Date().sumando(.day, 3),
+        ]
+        return ([c, d, a, b, e], proximas)
+    }
 }
 #endif

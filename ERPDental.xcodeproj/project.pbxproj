@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		00589157A1E0C10828CBDE44 /* Cuota.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA06D0A8FCC0CC41DF8C3B04 /* Cuota.swift */; };
+		050D6322F01B09F6636E39E3 /* CasosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C500AC3DF1137D39FC36DE72 /* CasosView.swift */; };
 		06B517A3E52285D6484D0A6F /* ERPDentalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A627912FA8D6B96F3EF526 /* ERPDentalApp.swift */; };
 		080FED0827CFF7EE1E20EDBA /* Odontograma.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1A23DD539F2C4AAFCEA9FF /* Odontograma.swift */; };
 		0F716B72B46FF41693100648 /* ExpedienteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8318BE50A52A8812A93631A1 /* ExpedienteStore.swift */; };
@@ -51,6 +52,7 @@
 		9ABC7F91121DC7FF7E0FAE17 /* HistorialCambiosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C69326069448D2B0EBDF0E2D /* HistorialCambiosView.swift */; };
 		A11EB9DF7BDE3993E81C952A /* OrdenLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6200FBD5CCFF185E9881495 /* OrdenLabView.swift */; };
 		A1B71E9A7234964AAEC858D6 /* TesoreriaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DEA491B378269BA74F2818C /* TesoreriaView.swift */; };
+		AFF8B21B9BBF45B8D3F6126D /* Caso.swift in Sources */ = {isa = PBXBuildFile; fileRef = F22EB63EA065DB666EEE4B8C /* Caso.swift */; };
 		B81B7A7BC715389C1F72E37A /* PacienteFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */; };
 		C65116EE6578F082DCBB205D /* Inventario.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDDC8CCE4178D130C156494 /* Inventario.swift */; };
 		CE9F9338F5960D99FCF76B58 /* InventarioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3868D51423BB9BA52E290117 /* InventarioView.swift */; };
@@ -63,6 +65,7 @@
 		F11D1D5DF378AE16014196C8 /* HistoriaFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1AF532AD186E9D855886DB /* HistoriaFormView.swift */; };
 		F3D2F30541DE9D351E84F479 /* ExpedienteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC6A34EB720C7F99C810B85 /* ExpedienteView.swift */; };
 		FA7BE37F0B8646BC62897B3B /* Precios.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA2DA1F54DA52E305C7C6DD /* Precios.swift */; };
+		FB8AFB21D0B9E76EFBFB554B /* CasosStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1809429D12B8C31D948D1E7 /* CasosStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -110,6 +113,8 @@
 		BAF9FBC1B74672143C7A3438 /* SesionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SesionStore.swift; sourceTree = "<group>"; };
 		BCEC6D71E6E9D467F92ED651 /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaView.swift; sourceTree = "<group>"; };
 		C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuestionarioEnlace.swift; sourceTree = "<group>"; };
+		C1809429D12B8C31D948D1E7 /* CasosStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CasosStore.swift; sourceTree = "<group>"; };
+		C500AC3DF1137D39FC36DE72 /* CasosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CasosView.swift; sourceTree = "<group>"; };
 		C69326069448D2B0EBDF0E2D /* HistorialCambiosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorialCambiosView.swift; sourceTree = "<group>"; };
 		CB556D24D46E01AD78AE287A /* LaboratorioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaboratorioStore.swift; sourceTree = "<group>"; };
 		D1BE43689ED52A014007F27F /* Expediente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expediente.swift; sourceTree = "<group>"; };
@@ -119,6 +124,7 @@
 		E7190E6CB6DE97EDA508FD8A /* Pago.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pago.swift; sourceTree = "<group>"; };
 		E8D69210C2CA3067DC536833 /* OdontogramaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdontogramaView.swift; sourceTree = "<group>"; };
 		EDDDC8CCE4178D130C156494 /* Inventario.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inventario.swift; sourceTree = "<group>"; };
+		F22EB63EA065DB666EEE4B8C /* Caso.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caso.swift; sourceTree = "<group>"; };
 		F3ADCCB06460F547240D10D7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F6200FBD5CCFF185E9881495 /* OrdenLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdenLabView.swift; sourceTree = "<group>"; };
 		FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacienteFormView.swift; sourceTree = "<group>"; };
@@ -140,6 +146,7 @@
 			isa = PBXGroup;
 			children = (
 				93947F670825C2FC4001E44E /* AgendaStore.swift */,
+				C1809429D12B8C31D948D1E7 /* CasosStore.swift */,
 				5DBED63DBA6E565FEE963FB3 /* CobrosStore.swift */,
 				C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */,
 				8318BE50A52A8812A93631A1 /* ExpedienteStore.swift */,
@@ -250,10 +257,19 @@
 			path = Laboratorio;
 			sourceTree = "<group>";
 		};
+		9731530916F5CFEB4078841C /* Casos */ = {
+			isa = PBXGroup;
+			children = (
+				C500AC3DF1137D39FC36DE72 /* CasosView.swift */,
+			);
+			path = Casos;
+			sourceTree = "<group>";
+		};
 		B198B095F84C8549EB9586EF /* Models */ = {
 			isa = PBXGroup;
 			children = (
 				7FF696486FC8DB3B03DADCC2 /* Caja.swift */,
+				F22EB63EA065DB666EEE4B8C /* Caso.swift */,
 				AA06D0A8FCC0CC41DF8C3B04 /* Cuota.swift */,
 				D1BE43689ED52A014007F27F /* Expediente.swift */,
 				EDDDC8CCE4178D130C156494 /* Inventario.swift */,
@@ -272,6 +288,7 @@
 			children = (
 				DA44D1CDDB899777AD111787 /* Admin */,
 				3E2FE340B96622580F7A7AD0 /* Agenda */,
+				9731530916F5CFEB4078841C /* Casos */,
 				130772D3F691A1D5C9BDD1C2 /* Cobros */,
 				D935BDB53FD5EA87AFA1CCE3 /* Dashboard */,
 				E4572492B112B1F6CB2B2BAA /* Indicadores */,
@@ -439,6 +456,9 @@
 				315F080295C95750E58F822A /* AgendaView.swift in Sources */,
 				66DFC19DB2A0A05701FF713D /* ArchivosView.swift in Sources */,
 				26DD4BACE4EBEB6B0E0B179F /* Caja.swift in Sources */,
+				AFF8B21B9BBF45B8D3F6126D /* Caso.swift in Sources */,
+				FB8AFB21D0B9E76EFBFB554B /* CasosStore.swift in Sources */,
+				050D6322F01B09F6636E39E3 /* CasosView.swift in Sources */,
 				DA42E5153F41A9BD29C7F008 /* CitaFormView.swift in Sources */,
 				6F5E63DF3AA6F664B6947F86 /* CobrosStore.swift in Sources */,
 				8B4A02955B79F660C21299E3 /* CobrosView.swift in Sources */,
