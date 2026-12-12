@@ -166,6 +166,10 @@ struct FichaPacienteView: View {
                 }
             }
 
+            if sesion.puedeVer(.presupuestos) {
+                CuentaPacienteSeccion(paciente: p)
+            }
+
             if sesion.puedeVerExpediente {
                 Section {
                     NavigationLink {

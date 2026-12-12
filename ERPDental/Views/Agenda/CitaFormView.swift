@@ -4,6 +4,7 @@ import SwiftUI
 struct CitaFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(SesionStore.self) private var sesion
+    @Environment(CobrosStore.self) private var cobros
     let borrador: BorradorCita
     let store: AgendaStore
 
@@ -34,6 +35,12 @@ struct CitaFormView: View {
                 if let alerta = store.alerta(de: cita) {
                     Section {
                         AlertaMedicaBanner(texto: alerta, conFondo: false).filaAlerta()
+                    }
+                }
+                if sesion.puedeVer(.presupuestos), let pid = cita.pacienteId, cobros.saldo(paciente: pid) > 0 {
+                    Section {
+                        Label("Tiene saldo pendiente de \(Dinero.texto(cobros.saldo(paciente: pid)))", systemImage: "dollarsign.circle.fill")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
                     }
                 }
                 Section {

@@ -6,6 +6,7 @@ struct MainShellView: View {
     @State private var columnas: NavigationSplitViewVisibility = .automatic
     @State private var store = AgendaStore()
     @State private var precios = PreciosStore()
+    @State private var cobros = CobrosStore()
     @Environment(\.scenePhase) private var fase
 
     var body: some View {
@@ -34,7 +35,9 @@ struct MainShellView: View {
         .navigationSplitViewStyle(.balanced)
         .environment(store)
         .environment(precios)
+        .environment(cobros)
         .task { if sesion.puedeVer(.precios) { await precios.cargar() } }
+        .task { if sesion.puedeVer(.presupuestos) { await cobros.cargar() } }
         .task {
             // Revisa cada 2 minutos si llegaron historias clínicas nuevas.
             while !Task.isCancelled {
@@ -52,6 +55,7 @@ struct MainShellView: View {
         case .pacientes: PacientesView()
         case .administracion: AdministracionView()
         case .precios: PreciosView()
+        case .presupuestos: PresupuestosView()
         default: ModuloPendienteView(modulo: m)
         }
     }

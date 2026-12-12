@@ -6,6 +6,7 @@ struct PresupuestosSeccion: View {
     @Environment(SesionStore.self) private var sesion
     @Environment(AgendaStore.self) private var agenda
     @Environment(PreciosStore.self) private var precios
+    @Environment(CobrosStore.self) private var cobros
     @State private var abierto: Presupuesto?
 
     private var doctorInicial: UUID? {
@@ -24,23 +25,27 @@ struct PresupuestosSeccion: View {
                     Label("Hacer presupuesto del plan", systemImage: "doc.text.fill").font(.body.weight(.semibold))
                 }
             }
-            ForEach(store.presupuestos) { p in
+            ForEach(cobros.presupuestos(de: store.paciente.id)) { p in
                 Button { abierto = p } label: { FilaPresupuesto(presupuesto: p, doctor: agenda.doctores.first { $0.id == p.doctorId }?.nombre) }
                     .tint(.primary)
             }
-            if store.presupuestos.isEmpty && store.planTratamiento.isEmpty {
+            if cobros.presupuestos(de: store.paciente.id).isEmpty && store.planTratamiento.isEmpty {
                 Text("Marca en el odontograma lo que hay por hacer y desde aquí armas el presupuesto.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
         } header: {
             Text("Presupuestos")
-                .sheet(item: $abierto) { p in PresupuestoView(store: store, presupuesto: p) }
+                .sheet(item: $abierto) { p in PresupuestoView(paciente: store.paciente, presupuesto: p, expediente: store) }
         }
-        .task { if !precios.cargado { await precios.cargar() } }
+        .task {
+            if !precios.cargado { await precios.cargar() }
+            if !cobros.cargado { await cobros.cargar() }
+        }
     }
 }
 
 struct FilaPresupuesto: View {
+    @Environment(CobrosStore.self) private var cobros
     let presupuesto: Presupuesto
     let doctor: String?
     var body: some View {
@@ -54,7 +59,12 @@ struct FilaPresupuesto: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 Text(Dinero.texto(presupuesto.total)).monospacedDigit()
-                EtiquetaEstado(presupuesto: presupuesto)
+                let resta = cobros.resta(presupuesto)
+                if resta > 0 {
+                    Text("Resta \(Dinero.texto(resta))").font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                } else {
+                    EtiquetaEstado(presupuesto: presupuesto, pagado: presupuesto.estado == .aceptado && cobros.pagado(presupuesto) > 0)
+                }
             }
         }
     }
@@ -62,8 +72,10 @@ struct FilaPresupuesto: View {
 
 struct EtiquetaEstado: View {
     let presupuesto: Presupuesto
+    var pagado = false
     private var estilo: (String, Color) {
         if presupuesto.vencido { return ("Vencido", .gray) }
+        if pagado { return ("Pagado", .green) }
         return switch presupuesto.estado {
         case .pendiente: ("Pendiente", .orange)
         case .aceptado: ("Aceptado", .green)
@@ -85,7 +97,10 @@ struct PresupuestoView: View {
     @Environment(SesionStore.self) private var sesion
     @Environment(AgendaStore.self) private var agenda
     @Environment(PreciosStore.self) private var precios
-    let store: ExpedienteStore
+    @Environment(CobrosStore.self) private var cobros
+    let paciente: Paciente
+    /// Solo desde el expediente: permite volver a poner precios al cambiar de doctor.
+    let expediente: ExpedienteStore?
     @State var presupuesto: Presupuesto
     @State private var descuentoPorcentaje = false
     @State private var descuentoTexto: Decimal?
@@ -93,15 +108,19 @@ struct PresupuestoView: View {
     @State private var agregando = false
     @State private var pdf: URL?
     @State private var confirmar: EstadoPresupuesto?
+    @State private var cobrando = false
+    @State private var pagoAbierto: Pago?
 
-    init(store: ExpedienteStore, presupuesto: Presupuesto) {
-        self.store = store
+    init(paciente: Paciente, presupuesto: Presupuesto, expediente: ExpedienteStore? = nil) {
+        self.paciente = paciente
+        self.expediente = expediente
         _presupuesto = State(initialValue: presupuesto)
         _descuentoTexto = State(initialValue: presupuesto.descuento > 0 ? presupuesto.descuento : nil)
     }
 
-    private var nuevo: Bool { !store.presupuestos.contains { $0.id == presupuesto.id } }
-    private var editable: Bool { presupuesto.editable }
+    private var nuevo: Bool { !cobros.presupuestos.contains { $0.id == presupuesto.id } }
+    /// Recepción solo consulta y cobra; el presupuesto lo arman y responden doctores y admin.
+    private var editable: Bool { presupuesto.editable && sesion.puedeVerExpediente }
     private var listaPrecios: [Precio] { precios.de(presupuesto.doctorId).filter { $0.precio != nil } }
     private var sinPrecio: Int { presupuesto.partidas.filter { $0.precioUnitario == 0 }.count }
     private var doctorNombre: String { agenda.doctores.first { $0.id == presupuesto.doctorId }?.nombre ?? "" }
@@ -173,7 +192,27 @@ struct PresupuestoView: View {
                     }
                 }
 
-                if !nuevo {
+                if presupuesto.estado == .aceptado {
+                    Section {
+                        LabeledContent("Pagado", value: Dinero.texto(cobros.pagado(presupuesto)))
+                        LabeledContent("Resta") {
+                            Text(Dinero.texto(cobros.resta(presupuesto))).font(.title3.weight(.bold))
+                                .foregroundStyle(cobros.resta(presupuesto) > 0 ? .orange : .green)
+                        }
+                        if cobros.resta(presupuesto) > 0 {
+                            Button { cobrando = true } label: {
+                                Label("Registrar pago", systemImage: "plus.circle.fill").font(.body.weight(.semibold))
+                            }
+                        }
+                        ForEach(cobros.pagos(delPresupuesto: presupuesto.id)) { p in
+                            Button { pagoAbierto = p } label: { FilaPago(pago: p) }.tint(.primary)
+                        }
+                    } header: {
+                        Text("Pagos")
+                    }
+                }
+
+                if !nuevo && sesion.puedeVerExpediente {
                     Section {
                         if let pdf, sinPrecio == 0 {
                             ShareLink(item: pdf) { Label("Enviar PDF (WhatsApp, correo…)", systemImage: "square.and.arrow.up") }
@@ -184,7 +223,7 @@ struct PresupuestoView: View {
                         if presupuesto.estado == .pendiente {
                             Button("El paciente lo aceptó", systemImage: "checkmark.circle") { confirmar = .aceptado }
                             Button("El paciente lo rechazó", systemImage: "xmark.circle", role: .destructive) { confirmar = .rechazado }
-                        } else if presupuesto.estado == .aceptado {
+                        } else if presupuesto.estado == .aceptado && cobros.pagado(presupuesto) == 0 {
                             Button("Cancelar presupuesto", systemImage: "nosign", role: .destructive) { confirmar = .cancelado }
                         }
                     } footer: {
@@ -196,6 +235,10 @@ struct PresupuestoView: View {
             }
             .navigationTitle(presupuesto.titulo)
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $cobrando) {
+                RegistrarPagoView(paciente: paciente, presupuestoInicial: presupuesto.id)
+            }
+            .sheet(item: $pagoAbierto) { p in PagoView(pago: p, paciente: paciente) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cerrar", systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .keyboard) {
@@ -214,7 +257,7 @@ struct PresupuestoView: View {
             .onChange(of: descuentoTexto) { aplicarDescuento() }
             .onChange(of: descuentoPorcentaje) { aplicarDescuento() }
             .onChange(of: presupuesto.partidas) { aplicarDescuento(); pdf = nil }
-            .onChange(of: presupuesto.doctorId) { if editable { store.repreciar(&presupuesto, precios: listaPrecios) } }
+            .onChange(of: presupuesto.doctorId) { if editable { expediente?.repreciar(&presupuesto, precios: listaPrecios) } }
             .sheet(isPresented: $agregando) {
                 AgregarConceptoView(precios: listaPrecios) { p in
                     presupuesto.partidas.append(Partida(clinicaId: presupuesto.clinicaId, presupuestoId: presupuesto.id,
@@ -226,7 +269,7 @@ struct PresupuestoView: View {
                 if let e = confirmar {
                     Button(e == .aceptado ? "Sí, lo aceptó" : e == .rechazado ? "Sí, lo rechazó" : "Cancelar presupuesto",
                            role: e == .aceptado ? nil : .destructive) {
-                        Task { if let r = await store.responder(presupuesto, e) { presupuesto = r; pdf = generarPDF() } }
+                        Task { if let r = await cobros.responder(presupuesto, e) { presupuesto = r; pdf = generarPDF() } }
                     }
                 }
             }
@@ -251,30 +294,16 @@ struct PresupuestoView: View {
     private func guardar() async {
         guardando = true
         defer { guardando = false }
-        if let r = await store.guardar(presupuesto) {
+        if let r = await cobros.guardar(presupuesto) {
             presupuesto = r
             pdf = generarPDF()
         }
     }
 
     @MainActor private func generarPDF() -> URL? {
-        let paciente = store.paciente
         let vista = PresupuestoPDF(presupuesto: presupuesto, clinica: sesion.clinica?.nombre ?? "Diseño Dental",
                                    paciente: paciente.nombreCompleto, doctor: doctorNombre)
-        let renderer = ImageRenderer(content: vista.frame(width: 612))
-        let nombre = "Presupuesto \(presupuesto.folio.map(String.init) ?? "") \(paciente.nombreCompleto).pdf"
-            .replacingOccurrences(of: "/", with: "-")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(nombre)
-        renderer.render { size, dibujar in
-            var caja = CGRect(origin: .zero, size: CGSize(width: 612, height: max(size.height, 792)))
-            guard let ctx = CGContext(url as CFURL, mediaBox: &caja, nil) else { return }
-            ctx.beginPDFPage(nil)
-            ctx.translateBy(x: 0, y: caja.height - size.height)
-            dibujar(ctx)
-            ctx.endPDFPage()
-            ctx.closePDF()
-        }
-        return url
+        return HojaPDF.generar(vista, nombre: "Presupuesto \(presupuesto.folio.map(String.init) ?? "") \(paciente.nombreCompleto)")
     }
 }
 
@@ -442,5 +471,25 @@ struct PresupuestoPDF: View {
         .foregroundStyle(.black)
         .background(.white)
         .environment(\.colorScheme, .light)
+    }
+}
+
+
+/// Convierte una vista en un PDF tamaño carta en la carpeta temporal, listo para compartir.
+enum HojaPDF {
+    @MainActor static func generar(_ vista: some View, nombre: String) -> URL? {
+        let renderer = ImageRenderer(content: vista.frame(width: 612))
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(nombre.replacingOccurrences(of: "/", with: "-") + ".pdf")
+        renderer.render { size, dibujar in
+            var caja = CGRect(origin: .zero, size: CGSize(width: 612, height: max(size.height, 792)))
+            guard let ctx = CGContext(url as CFURL, mediaBox: &caja, nil) else { return }
+            ctx.beginPDFPage(nil)
+            ctx.translateBy(x: 0, y: caja.height - size.height)
+            dibujar(ctx)
+            ctx.endPDFPage()
+            ctx.closePDF()
+        }
+        return url
     }
 }
