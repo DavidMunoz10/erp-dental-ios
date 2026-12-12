@@ -106,6 +106,7 @@ struct DashboardView: View {
     @Environment(SesionStore.self) private var sesion
     @State private var pacienteAbierto: UUID?
     @State private var presupuestoAbierto: Presupuesto?
+    @State private var detalle: DetalleTarjeta?
 
     private var hoy: Date { Date().inicioDelDia() }
     private func delDia(_ dia: Date) -> [Cita] {
@@ -122,11 +123,11 @@ struct DashboardView: View {
         List {
             Section {
                 HStack(spacing: 10) {
-                    Indicador(valor: "\(citasHoy.count)", titulo: "Citas hoy", color: .blue)
-                    Indicador(valor: "\(porRecordar.count)", titulo: "Por recordar", color: porRecordar.isEmpty ? .green : .orange)
+                    Indicador(valor: "\(citasHoy.count)", titulo: "Citas hoy", color: .blue) { detalle = .hoy }
+                    Indicador(valor: "\(porRecordar.count)", titulo: "Por recordar", color: porRecordar.isEmpty ? .green : .orange) { detalle = .recordar }
                     if sesion.puedeVer(.presupuestos) {
                         Indicador(valor: "\(Set(cobrosHoy.map(\.presupuesto.pacienteId)).count)", titulo: "Cobrar hoy",
-                                  color: cobrosHoy.isEmpty ? .green : .red)
+                                  color: cobrosHoy.isEmpty ? .green : .red) { detalle = .cobrar }
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -175,6 +176,7 @@ struct DashboardView: View {
         .sheet(item: $presupuestoAbierto) { pr in
             if let p = agenda.paciente(pr.pacienteId) { PresupuestoView(paciente: p, presupuesto: pr) }
         }
+        .sheet(item: $detalle) { d in DetalleDashboardView(tipo: d) }
         .task { await agenda.cargarCitas(hoy..<hoy.sumando(.day, 2)) }
         .refreshable {
             await agenda.recargar()
@@ -193,13 +195,191 @@ private struct Indicador: View {
     let valor: String
     let titulo: String
     let color: Color
+    var accion: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(valor).font(.title.weight(.bold)).foregroundStyle(color).monospacedDigit()
-            Text(titulo).font(.caption).foregroundStyle(.secondary)
+        Button(action: accion) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(valor).font(.title.weight(.bold)).foregroundStyle(color).monospacedDigit()
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+                Text(titulo).font(.caption).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(.background, in: .rect(cornerRadius: 14))
+            .contentShape(.rect)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(.background, in: .rect(cornerRadius: 14))
+        .buttonStyle(.plain)
+    }
+}
+
+enum DetalleTarjeta: String, Identifiable { case hoy, recordar, cobrar; var id: String { rawValue } }
+
+/// Lo que hay detrás de cada tarjeta del Dashboard.
+struct DetalleDashboardView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(AgendaStore.self) private var agenda
+    @Environment(CobrosStore.self) private var cobros
+    @Environment(SesionStore.self) private var sesion
+    let tipo: DetalleTarjeta
+    @State private var pacienteAbierto: UUID?
+    @State private var presupuestoAbierto: Presupuesto?
+    @State private var cobrando: CobrosStore.Cobro?
+    @State private var sinTelefono: String?
+
+    private var hoy: Date { Date().inicioDelDia() }
+    private func delDia(_ dia: Date) -> [Cita] {
+        let todas = agenda.citasParaRecordar(dia)
+        guard sesion.rol == .doctor, let d = sesion.perfil?.doctorId else { return todas }
+        return todas.filter { $0.doctorId == d }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                switch tipo {
+                case .hoy: citasDeHoy
+                case .recordar: recordatorios
+                case .cobrar: cobrosDeHoy
+                }
+            }
+            .navigationTitle(titulo)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar", systemImage: "xmark") { dismiss() } } }
+            .navigationDestination(item: $pacienteAbierto) { id in FichaPacienteView(pacienteId: id) }
+            .sheet(item: $presupuestoAbierto) { pr in
+                if let p = agenda.paciente(pr.pacienteId) { PresupuestoView(paciente: p, presupuesto: pr) }
+            }
+            .sheet(item: $cobrando) { c in
+                if let p = agenda.paciente(c.presupuesto.pacienteId) {
+                    RegistrarPagoView(paciente: p, presupuestoInicial: c.presupuesto.id)
+                }
+            }
+            .alert("Sin teléfono", isPresented: Binding(get: { sinTelefono != nil }, set: { if !$0 { sinTelefono = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text("\(sinTelefono ?? "") no tiene un celular registrado. Agrégalo en su ficha.") }
+        }
+    }
+
+    private var titulo: String {
+        switch tipo {
+        case .hoy: "Citas de hoy"
+        case .recordar: "Recordatorios de mañana"
+        case .cobrar: "Cobrar hoy"
+        }
+    }
+
+    // MARK: Citas de hoy
+
+    @ViewBuilder private var citasDeHoy: some View {
+        let citas = delDia(hoy)
+        if citas.isEmpty { Text("No hay citas hoy.").foregroundStyle(.secondary) }
+        let porEstado: [(String, [Cita])] = [
+            ("Por llegar", citas.filter { $0.estado == .programada || $0.estado == .confirmada }),
+            ("En la clínica", citas.filter { $0.estado == .llego }),
+            ("Atendidas", citas.filter { $0.estado == .atendida || $0.estado == .noAsistio }),
+        ]
+        ForEach(porEstado.filter { !$0.1.isEmpty }, id: \.0) { t, lista in
+            Section {
+                ForEach(lista) { c in
+                    if let p = agenda.paciente(c.pacienteId) { FilaRecordatorio(cita: c, paciente: p) { pacienteAbierto = p.id } }
+                }
+            } header: { Text("\(t) (\(lista.count))") }
+        }
+    }
+
+    // MARK: Recordatorios de mañana
+
+    @ViewBuilder private var recordatorios: some View {
+        let citas = delDia(hoy.sumando(.day, 1))
+        let pendientes = citas.filter { $0.recordadoEn == nil && $0.estado == .programada }
+        let esperando = citas.filter { $0.recordadoEn != nil && $0.estado == .programada }
+        let confirmadas = citas.filter { $0.estado != .programada }
+        if citas.isEmpty {
+            Text("No hay citas mañana.").foregroundStyle(.secondary)
+        } else {
+            Section {
+                if let sig = pendientes.first, let p = agenda.paciente(sig.pacienteId) {
+                    Button { recordar(sig, p) } label: {
+                        HStack {
+                            Image(systemName: "message.fill")
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Enviar a \(p.nombreCompleto)").font(.headline)
+                                Text("\(citas.count - pendientes.count + 1) de \(citas.count) · \(sig.inicio.formatted(date: .omitted, time: .shortened))")
+                                    .font(.caption)
+                            }
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                        }
+                        .foregroundStyle(.white)
+                        .padding(14)
+                        .background(Color.green, in: .rect(cornerRadius: 14))
+                    }
+                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } else {
+                    Label("Todas las citas de mañana ya se recordaron", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                }
+            } footer: {
+                Text("Abre WhatsApp con el mensaje listo; solo dale enviar y regresa a la app para mandar el siguiente.")
+            }
+            grupo("Por recordar", pendientes)
+            grupo("Recordadas, sin respuesta", esperando,
+                  pie: "Cuando conteste, desliza la cita a la izquierda: Confirmó o Canceló.")
+            grupo("Confirmadas", confirmadas)
+        }
+    }
+
+    @ViewBuilder private func grupo(_ t: String, _ citas: [Cita], pie: String? = nil) -> some View {
+        if !citas.isEmpty {
+            Section {
+                ForEach(citas) { c in
+                    if let p = agenda.paciente(c.pacienteId) { FilaRecordatorio(cita: c, paciente: p) { pacienteAbierto = p.id } }
+                }
+            } header: { Text("\(t) (\(citas.count))") } footer: { if let pie { Text(pie) } }
+        }
+    }
+
+    private func recordar(_ c: Cita, _ p: Paciente) {
+        let texto = RecordatorioCita.mensaje(cita: c, paciente: p, doctor: agenda.doctor(c.doctorId), clinica: sesion.clinica)
+        guard let tel = p.telefono, let url = CuestionarioEnlace.whatsApp(telefono: tel, mensaje: texto) else {
+            sinTelefono = p.nombre; return
+        }
+        openURL(url)
+        Task { await agenda.marcarRecordada(c) }
+    }
+
+    // MARK: Cobros de hoy
+
+    @ViewBuilder private var cobrosDeHoy: some View {
+        let lista = cobros.cobranza(dias: 0)
+        let porPaciente = Dictionary(grouping: lista, by: \.presupuesto.pacienteId)
+        if lista.isEmpty {
+            Label("Nadie tiene pagos pendientes para hoy", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+        } else {
+            Section {
+                LabeledContent("\(porPaciente.count) \(porPaciente.count == 1 ? "paciente" : "pacientes")") {
+                    Text(Dinero.texto(lista.reduce(Decimal(0)) { $0 + $1.estado.pendiente }))
+                        .font(.title3.weight(.bold)).foregroundStyle(.red)
+                }
+            } footer: {
+                Text("Toca para ver el presupuesto. Desliza a la izquierda para registrar el pago.")
+            }
+            Section {
+                ForEach(lista) { c in
+                    if let p = agenda.paciente(c.presupuesto.pacienteId) {
+                        FilaCobro(cobro: c, paciente: p) { presupuestoAbierto = c.presupuesto }
+                            .swipeActions {
+                                Button("Cobrar", systemImage: "dollarsign.circle") { cobrando = c }.tint(.green)
+                            }
+                    }
+                }
+            }
+        }
     }
 }
