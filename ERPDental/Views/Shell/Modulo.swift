@@ -50,7 +50,8 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         case .dashboard, .agenda, .configuracion: Set(Rol.allCases)
         case .pacientes: [.admin, .recepcion, .doctor]
         case .recordatorios: []   // Los recordatorios viven en el Dashboard.
-        case .casosClinicos, .laboratorio, .precios: [.admin, .doctor]
+        case .casosClinicos, .precios: [.admin, .doctor]
+        case .laboratorio: [.admin, .doctor, .recepcion]
         case .presupuestos, .crm: [.admin, .recepcion, .doctor]
         case .tesoreria, .reportes, .administracion: [.admin]
         case .inventario: [.admin, .asistente, .recepcion]

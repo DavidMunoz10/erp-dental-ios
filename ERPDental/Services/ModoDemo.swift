@@ -93,5 +93,57 @@ enum ModoDemo {
             return c
         }
     }
+
+    static func laboratorio() -> ([Laboratorio], [OrdenLab], [UUID: [EventoLab]]) {
+        let labs = [
+            Laboratorio(clinicaId: clinicaId, nombre: "Lab Dental Ortiz", contacto: "Jorge Ortiz", ciudad: "Guadalajara",
+                        telefono: "3312345678", especialidades: "Zirconia, e.max, coronas", diasEntrega: 7),
+            Laboratorio(clinicaId: clinicaId, nombre: "Prótesis Monterrey", contacto: "Ana Treviño", ciudad: "Monterrey",
+                        telefono: "8187654321", especialidades: "Prótesis removibles, guardas", diasEntrega: 10),
+            Laboratorio(clinicaId: clinicaId, nombre: "Alinea Lab", contacto: "Luis Pérez", ciudad: "CDMX",
+                        telefono: "5511223344", especialidades: "Alineadores, retenedores", diasEntrega: 15),
+        ]
+        let cal = Calendar.current
+        func dia(_ d: Int) -> String { Presupuesto.formato.string(from: cal.date(byAdding: .day, value: d, to: Date())!) }
+        func hace(_ h: Double) -> Date { Date().addingTimeInterval(-h * 3600) }
+        let manana = cal.date(bySettingHour: 10, minute: 0, second: 0, of: cal.date(byAdding: .day, value: 1, to: Date())!)!
+        var o1 = OrdenLab(clinicaId: clinicaId, laboratorioId: labs[0].id, pacienteId: pacientes[0].id, doctorId: doctores[0].id,
+                          trabajo: "Corona de zirconia", piezas: "36", material: "Zirconia", color: "A2", estado: .enCamino,
+                          fechaEnvio: dia(-8), fechaEntrega: dia(0), costo: 1_800, paqueteria: "Estafeta", guia: "3015874512")
+        o1.folio = 12; o1.cita = .init(inicio: manana); o1.actualizadoEn = hace(5)
+        var o2 = OrdenLab(clinicaId: clinicaId, laboratorioId: labs[1].id, pacienteId: pacientes[2].id, doctorId: doctores[1].id,
+                          trabajo: "Guarda oclusal", piezas: "Superior", estado: .enProceso, fechaEnvio: dia(-12), fechaEntrega: dia(-2), costo: 950)
+        o2.folio = 11; o2.actualizadoEn = hace(30)
+        var o3 = OrdenLab(clinicaId: clinicaId, laboratorioId: labs[0].id, pacienteId: pacientes[3].id, doctorId: doctores[0].id,
+                          trabajo: "Puente 3 unidades", piezas: "14-16", material: "e.max", color: "A3", estado: .porEnviar,
+                          fechaEntrega: dia(9), costo: 4_200)
+        o3.folio = 13; o3.actualizadoEn = hace(1)
+        var o4 = OrdenLab(clinicaId: clinicaId, laboratorioId: labs[2].id, pacienteId: pacientes[1].id, doctorId: doctores[2].id,
+                          trabajo: "Alineadores fase 1", estado: .colocada, fechaEnvio: dia(-40), fechaEntrega: dia(-20), costo: 12_000)
+        o4.folio = 8; o4.actualizadoEn = hace(400)
+        let yo = perfil.id
+        func ev(_ o: OrdenLab, _ t: TipoEventoLab, _ e: EstadoLab? = nil, _ txt: String? = nil, lab: Bool = false,
+                paq: String? = nil, guia: String? = nil, fuente: FuenteEventoLab = .app, _ h: Double) -> EventoLab {
+            EventoLab(clinicaId: clinicaId, ordenId: o.id, tipo: t, estado: e, texto: txt, deLaboratorio: lab, paqueteria: paq, guia: guia,
+                      fuente: fuente, ocurrioEn: hace(h), registradoPor: yo)
+        }
+        var eventos: [UUID: [EventoLab]] = [:]
+        eventos[o1.id] = [
+            ev(o1, .envio, .enCamino, "Ya salió, llega mañana temprano", lab: true, paq: "Estafeta", guia: "3015874512", fuente: .whatsapp, 5),
+            ev(o1, .mensaje, nil, "Les mando foto del color, ¿les parece bien A2?", lab: true, fuente: .whatsapp, 50),
+            ev(o1, .estado, .enProceso, nil, 120),
+            ev(o1, .envio, .enviada, "Modelos y registro de mordida", paq: "DHL", guia: "7745120098", 190),
+            ev(o1, .estado, .porEnviar, "Orden creada", 192),
+        ]
+        eventos[o2.id] = [
+            ev(o2, .mensaje, nil, "Tuvimos retraso con el material, quedaría el viernes", lab: true, fuente: .whatsapp, 30),
+            ev(o2, .estado, .enProceso, nil, 200),
+            ev(o2, .estado, .enviada, nil, 280),
+            ev(o2, .estado, .porEnviar, "Orden creada", 290),
+        ]
+        eventos[o3.id] = [ev(o3, .estado, .porEnviar, "Orden creada", 1)]
+        eventos[o4.id] = [ev(o4, .estado, .colocada, nil, 400), ev(o4, .estado, .recibida, nil, 500), ev(o4, .estado, .porEnviar, "Orden creada", 960)]
+        return (labs, [o3, o1, o2, o4], eventos)
+    }
 }
 #endif

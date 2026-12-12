@@ -104,6 +104,8 @@ struct DashboardView: View {
     @Environment(AgendaStore.self) private var agenda
     @Environment(CobrosStore.self) private var cobros
     @Environment(SesionStore.self) private var sesion
+    @Environment(LaboratorioStore.self) private var lab
+    @State private var ordenAbierta: UUID?
     @State private var pacienteAbierto: UUID?
     @State private var presupuestoAbierto: Presupuesto?
     @State private var detalle: DetalleTarjeta?
@@ -158,7 +160,19 @@ struct DashboardView: View {
                     }
                 }
             } footer: {
-                if !manana.isEmpty { Text("El botón verde abre WhatsApp con el mensaje listo. Cuando conteste, desliza: Confirmó o Canceló.") }
+                if !manana.isEmpty { Text("El botón de mensaje abre WhatsApp con el mensaje listo. Cuando conteste, desliza: Confirmó o Canceló.") }
+            }
+
+            if sesion.puedeVer(.laboratorio), !lab.porRevisar.isEmpty {
+                Section {
+                    ForEach(lab.porRevisar) { o in
+                        Button { ordenAbierta = o.id } label: { FilaOrdenLab(orden: o, mostrarLab: true) }.tint(.primary)
+                    }
+                } header: {
+                    Text("Laboratorio")
+                } footer: {
+                    Text("Trabajos que no han llegado y su cita es pronto, o ya pasó la fecha prometida.")
+                }
             }
 
             if !cobrosHoy.isEmpty {
@@ -173,6 +187,7 @@ struct DashboardView: View {
         }
         .navigationTitle("Dashboard")
         .navigationDestination(item: $pacienteAbierto) { id in FichaPacienteView(pacienteId: id) }
+        .navigationDestination(item: $ordenAbierta) { id in OrdenLabView(ordenId: id) }
         .sheet(item: $presupuestoAbierto) { pr in
             if let p = agenda.paciente(pr.pacienteId) { PresupuestoView(paciente: p, presupuesto: pr) }
         }
