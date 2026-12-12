@@ -192,8 +192,8 @@ struct BotonRecordar: View {
             Task { await cobros.registrarRecordatorio(cobro) }
         } label: {
             if compacto {
-                Image(systemName: "message.fill").font(.body).padding(8)
-                    .background(Color.green.opacity(0.15), in: .circle).foregroundStyle(.green)
+                Image(systemName: "message").font(.body).padding(9)
+                    .background(Color.marino.opacity(0.08), in: .circle).foregroundStyle(Color.marino)
             } else {
                 Label(cobro.estado.vencida ? "Recordar pago atrasado por WhatsApp" : "Recordar pago por WhatsApp", systemImage: "message.fill")
             }

@@ -26,6 +26,10 @@ enum PaletaDoctores {
 /// Azul de Google Calendar para "hoy".
 extension Color {
     static let gcalAzul = Color(hex: "#1A73E8")
+    /// Azul oscuro del Dashboard (en modo oscuro se aclara para que se lea).
+    static let marino = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.55, green: 0.68, blue: 0.95, alpha: 1)
+        : UIColor(red: 0.08, green: 0.19, blue: 0.40, alpha: 1) })
 }
 
 extension Calendar {

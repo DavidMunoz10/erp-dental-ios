@@ -50,13 +50,13 @@ struct FilaRecordatorio: View {
                         }
                         .font(.caption).foregroundStyle(.secondary)
                         if sesion.puedeVer(.presupuestos), cobros.porCobrarHoy(paciente: paciente.id) > 0 {
-                            Text("Cobrar hoy \(Dinero.texto(cobros.porCobrarHoy(paciente: paciente.id)))")
-                                .font(.caption.weight(.semibold)).foregroundStyle(.red)
+                            Text("\(Image(systemName: "dollarsign.circle")) Cobrar hoy \(Dinero.texto(cobros.porCobrarHoy(paciente: paciente.id)))")
+                                .font(.caption.weight(.semibold)).foregroundStyle(Color.marino)
                         }
                         if cita.estado != .programada {
-                            Label(cita.estado.nombre, systemImage: cita.estado.icono).font(.caption.weight(.semibold)).foregroundStyle(.green)
+                            Text("\(Image(systemName: cita.estado.icono)) \(cita.estado.nombre)").font(.caption.weight(.semibold)).foregroundStyle(Color.marino)
                         } else if let r = cita.recordadoEn {
-                            Text("Recordada \(r.formatted(.relative(presentation: .named)))").font(.caption).foregroundStyle(.orange)
+                            Text("\(Image(systemName: "bell")) Recordada \(r.formatted(.relative(presentation: .named)))").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,18 +66,18 @@ struct FilaRecordatorio: View {
             .buttonStyle(.plain)
 
             Button { recordar() } label: {
-                Image(systemName: "message.fill").font(.body).padding(9)
-                    .background(Color.green.opacity(0.15), in: .circle).foregroundStyle(.green)
+                Image(systemName: "message").font(.body).padding(9)
+                    .background(Color.marino.opacity(0.08), in: .circle).foregroundStyle(Color.marino)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Recordar por WhatsApp")
         }
         .swipeActions(edge: .trailing) {
             if Calendar.clinica.isDateInToday(cita.inicio) && (cita.estado == .programada || cita.estado == .confirmada) {
-                Button("Llegó", systemImage: "figure.walk.arrival") { Task { await agenda.cambiarEstado(cita, a: .llego) } }.tint(.blue)
+                Button("Llegó", systemImage: "figure.walk.arrival") { Task { await agenda.cambiarEstado(cita, a: .llego) } }.tint(.gray)
             }
             if cita.estado == .programada {
-                Button("Confirmó", systemImage: "checkmark") { Task { await agenda.cambiarEstado(cita, a: .confirmada) } }.tint(.green)
+                Button("Confirmó", systemImage: "checkmark") { Task { await agenda.cambiarEstado(cita, a: .confirmada) } }.tint(Color.marino)
             }
             if sesion.puedeEditar(cita) {
                 Button("Canceló", systemImage: "xmark") { Task { await agenda.cambiarEstado(cita, a: .cancelada) } }.tint(.red)
@@ -123,11 +123,11 @@ struct DashboardView: View {
         List {
             Section {
                 HStack(spacing: 10) {
-                    Indicador(valor: "\(citasHoy.count)", titulo: "Citas hoy", color: .blue) { detalle = .hoy }
-                    Indicador(valor: "\(porRecordar.count)", titulo: "Por recordar", color: porRecordar.isEmpty ? .green : .orange) { detalle = .recordar }
+                    Indicador(valor: "\(citasHoy.count)", titulo: "Citas hoy", icono: "calendar") { detalle = .hoy }
+                    Indicador(valor: "\(porRecordar.count)", titulo: "Por recordar", icono: "bell.badge") { detalle = .recordar }
                     if sesion.puedeVer(.presupuestos) {
                         Indicador(valor: "\(Set(cobrosHoy.map(\.presupuesto.pacienteId)).count)", titulo: "Cobrar hoy",
-                                  color: cobrosHoy.isEmpty ? .green : .red) { detalle = .cobrar }
+                                  icono: "dollarsign.circle") { detalle = .cobrar }
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -194,16 +194,18 @@ struct DashboardView: View {
 private struct Indicador: View {
     let valor: String
     let titulo: String
-    let color: Color
+    let icono: String
     var accion: () -> Void
     var body: some View {
         Button(action: accion) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(valor).font(.title.weight(.bold)).foregroundStyle(color).monospacedDigit()
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: icono).font(.body.weight(.medium))
                     Spacer()
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.tertiary)
                 }
+                .foregroundStyle(Color.marino)
+                Text(valor).font(.title.weight(.semibold)).foregroundStyle(Color.marino).monospacedDigit()
                 Text(titulo).font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -316,14 +318,14 @@ struct DetalleDashboardView: View {
                         }
                         .foregroundStyle(.white)
                         .padding(14)
-                        .background(Color.green, in: .rect(cornerRadius: 14))
+                        .background(Color.marino, in: .rect(cornerRadius: 14))
                     }
                     .buttonStyle(.plain)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 } else {
-                    Label("Todas las citas de mañana ya se recordaron", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                    Label("Todas las citas de mañana ya se recordaron", systemImage: "checkmark.circle")
+                        .foregroundStyle(Color.marino)
                 }
             } footer: {
                 Text("Abre WhatsApp con el mensaje listo; solo dale enviar y regresa a la app para mandar el siguiente.")
@@ -360,12 +362,12 @@ struct DetalleDashboardView: View {
         let lista = cobros.cobranza(dias: 0)
         let porPaciente = Dictionary(grouping: lista, by: \.presupuesto.pacienteId)
         if lista.isEmpty {
-            Label("Nadie tiene pagos pendientes para hoy", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+            Label("Nadie tiene pagos pendientes para hoy", systemImage: "checkmark.circle").foregroundStyle(Color.marino)
         } else {
             Section {
                 LabeledContent("\(porPaciente.count) \(porPaciente.count == 1 ? "paciente" : "pacientes")") {
                     Text(Dinero.texto(lista.reduce(Decimal(0)) { $0 + $1.estado.pendiente }))
-                        .font(.title3.weight(.bold)).foregroundStyle(.red)
+                        .font(.title3.weight(.semibold)).foregroundStyle(Color.marino)
                 }
             } footer: {
                 Text("Toca para ver el presupuesto. Desliza a la izquierda para registrar el pago.")
@@ -375,7 +377,7 @@ struct DetalleDashboardView: View {
                     if let p = agenda.paciente(c.presupuesto.pacienteId) {
                         FilaCobro(cobro: c, paciente: p) { presupuestoAbierto = c.presupuesto }
                             .swipeActions {
-                                Button("Cobrar", systemImage: "dollarsign.circle") { cobrando = c }.tint(.green)
+                                Button("Cobrar", systemImage: "dollarsign.circle") { cobrando = c }.tint(Color.marino)
                             }
                     }
                 }
