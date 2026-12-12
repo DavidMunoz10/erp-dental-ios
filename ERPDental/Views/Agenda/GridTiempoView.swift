@@ -177,7 +177,8 @@ struct PaginasDiasView: View {
     }
 }
 
-// MARK: - Día continuo: al bajar de medianoche pasa al día siguiente
+// MARK: - Día continuo: al bajar de medianoche pasa al día siguiente.
+// Al deslizar de lado, el día se va hacia un lado y entra el otro, como en Google Calendar.
 
 struct DiaContinuoView: View {
     let ancla: Date
@@ -188,8 +189,15 @@ struct DiaContinuoView: View {
     var onCambioFecha: (Date) -> Void
 
     private static let rango = -400...400
-    @State private var diaVisible: Int? = 0
+    @State private var diaScroll: Int? = 0
+    @State private var posicion = ScrollPosition()
+    private var diaVisible: Int { diaScroll ?? 0 }
     @State private var ancho: CGFloat = 0
+    @State private var offsetY: CGFloat = 0
+    @State private var alto: CGFloat = 0
+    /// Desplazamiento horizontal mientras se arrastra o se cambia de día.
+    @State private var dx: CGFloat = 0
+    @State private var cambiando = false
     private let cal = Calendar.clinica
 
     private func dia(_ i: Int) -> Date { ancla.inicioDelDia().sumando(.day, i) }
@@ -202,49 +210,104 @@ struct DiaContinuoView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { ancho = $0 }
-        .onChange(of: diaVisible) { _, i in if let i { onCambioFecha(dia(i)) } }
+        .onChange(of: diaScroll) { _, i in if let i { onCambioFecha(dia(i)) } }
     }
 
     private func contenido(anchoCol: CGFloat) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Color.clear.frame(width: MedidasGrid.anchoGutter, height: 1)
-                EncabezadoDias(dias: [dia(diaVisible ?? 0)], anchoCol: anchoCol, onElegirDia: { _ in })
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: diaVisible)
-            }
-            .frame(height: 62)
+            encabezado
+                .offset(x: dx)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 62)
+                .clipped()
             Rectangle().fill(Color(.separator).opacity(0.5)).frame(height: 0.5)
 
             ScrollViewReader { proxy in
-                ScrollView(.vertical) {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Self.rango, id: \.self) { i in
-                            HStack(alignment: .top, spacing: 0) {
-                                EtiquetasHoras(prefijo: "d\(i)", etiquetaDia: dia(i))
-                                CuadriculaDias(dias: [dia(i)], ancho: anchoCol, store: store, sesion: sesion,
-                                               onCrear: onCrear, onAbrir: onAbrir)
-                            }
-                            .frame(height: MedidasGrid.altoDia)
-                            .overlay(alignment: .top) {
-                                // Línea más marcada en la medianoche
-                                Rectangle().fill(Color(.separator)).frame(height: 1)
-                            }
+            ScrollView(.vertical) {
+                LazyVStack(spacing: 0) {
+                    ForEach(Self.rango, id: \.self) { i in
+                        HStack(alignment: .top, spacing: 0) {
+                            EtiquetasHoras(prefijo: "d\(i)", etiquetaDia: dia(i))
+                            CuadriculaDias(dias: [dia(i)], ancho: anchoCol, store: store, sesion: sesion,
+                                           onCrear: onCrear, onAbrir: onAbrir)
+                                .offset(x: dx)
+                                .frame(width: anchoCol)
+                                .mask(Rectangle().padding(.leading, -8))
+                        }
+                        .frame(height: MedidasGrid.altoDia)
+                        .overlay(alignment: .top) {
+                            // Línea más marcada en la medianoche
+                            Rectangle().fill(Color(.separator)).frame(height: 1)
                         }
                     }
-                    .scrollTargetLayout()
                 }
-                .scrollPosition(id: $diaVisible, anchor: .center)
-                .onAppear { proxy.scrollTo("d0-8", anchor: .top) }
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 40).onEnded { v in
-                        let dx = v.translation.width, dy = v.translation.height
-                        guard abs(dx) > 80, abs(dx) > abs(dy) * 2 else { return }
-                        let destino = (diaVisible ?? 0) + (dx < 0 ? 1 : -1)
-                        withAnimation(.snappy) { proxy.scrollTo("d\(destino)-8", anchor: .top) }
-                    }
-                )
+                .scrollTargetLayout()
             }
+            .scrollPosition($posicion)
+            .onScrollGeometryChange(for: CGRect.self, of: { $0.visibleRect }) { _, r in
+                offsetY = r.minY
+                alto = r.height
+                let i = Int(floor(r.midY / MedidasGrid.altoDia)) + Self.rango.lowerBound
+                if r.height > 0, i != diaScroll { diaScroll = i }
+            }
+            .onAppear {
+                posicion.scrollTo(y: CGFloat(-Self.rango.lowerBound) * MedidasGrid.altoDia + 8 * MedidasGrid.altoHora)
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 20)
+                    .onChanged { v in
+                        guard !cambiando, abs(v.translation.width) > abs(v.translation.height) * 1.5 else { return }
+                        dx = v.translation.width
+                    }
+                    .onEnded { v in
+                        guard !cambiando else { return }
+                        let w = v.translation.width, h = v.translation.height
+                        let proyectado = v.predictedEndTranslation.width
+                        if abs(w) > abs(h) * 1.5, abs(proyectado) > anchoCol * 0.35 || abs(w) > anchoCol * 0.5 {
+                            cambiarDia(w < 0 ? 1 : -1)
+                        } else {
+                            withAnimation(.snappy) { dx = 0 }
+                        }
+                    }
+            )
+            }
+        }
+    }
+
+    /// Encabezado a la izquierda, sobre la columna de horas, como Google Calendar.
+    private var encabezado: some View {
+        let d = dia(diaVisible)
+        let esHoy = cal.isDateInToday(d)
+        return VStack(spacing: 2) {
+            Text(String(Formatos.diaSemanaCorto.string(from: d).prefix(1)).uppercased())
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(esHoy ? Color.gcalAzul : .secondary)
+            Text("\(cal.component(.day, from: d))")
+                .font(.title3)
+                .foregroundStyle(esHoy ? .white : .primary)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(esHoy ? Color.gcalAzul : .clear))
+        }
+        .frame(width: MedidasGrid.anchoGutter + 12)
+    }
+
+    /// Saca el día actual hacia un lado, salta a la misma hora del otro día y lo mete por el lado contrario.
+    private func cambiarDia(_ paso: Int) {
+        cambiando = true
+        let salida = CGFloat(-paso) * ancho
+        Task { @MainActor in
+            withAnimation(.easeIn(duration: 0.14)) { dx = salida }
+            try? await Task.sleep(for: .milliseconds(150))
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) {
+                // Misma hora, en el otro día.
+                posicion.scrollTo(y: offsetY + CGFloat(paso) * MedidasGrid.altoDia)
+                dx = -salida
+            }
+            try? await Task.sleep(for: .milliseconds(16))
+            withAnimation(.easeOut(duration: 0.2)) { dx = 0 }
+            try? await Task.sleep(for: .milliseconds(200))
+            cambiando = false
         }
     }
 }
