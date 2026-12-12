@@ -45,7 +45,7 @@ struct PreciosView: View {
                 }
             }
         }
-        .task { await store.cargar() }
+        .task { if !store.cargado { await store.cargar() } }
         .refreshable { await store.cargar() }
         .sheet(isPresented: $eligiendo) {
             if let doctor, let clinica { ElegirProcedimientosView(doctor: doctor, clinica: clinica) }
@@ -246,83 +246,189 @@ struct EditarPrecioView: View {
     }
 }
 
-/// Catálogo por especialidad para marcar los procedimientos que hace el doctor, más los propios.
+/// Catálogo por especialidad con buscador. Si lo que busca no existe, se puede crear.
 struct ElegirProcedimientosView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PreciosStore.self) private var store
     let doctor: UUID
     let clinica: UUID
     @State private var marcados: Set<String> = []
-    @State private var propio = ""
-    @State private var especialidadPropio = "General"
+    @State private var busqueda = ""
+    @State private var creando: String?
     @State private var guardando = false
 
     private var activos: Set<String> { Set(store.de(doctor).compactMap(\.clave)) }
+    private var propios: [Precio] { store.de(doctor).filter { $0.clave == nil } }
+    private var texto: String { busqueda.trimmingCharacters(in: .whitespaces) }
+
+    private func coincide(_ nombre: String) -> Bool {
+        texto.isEmpty || PreciosStore.normalizar(nombre).contains(PreciosStore.normalizar(texto))
+    }
+    /// Se puede crear si nadie (catálogo o propios del doctor) se llama exactamente así.
+    private var puedeCrear: Bool {
+        guard texto.count >= 3 else { return false }
+        let n = PreciosStore.normalizar(texto)
+        let enCatalogo = CatalogoProcedimientos.items.contains { PreciosStore.normalizar($0.nombre) == n }
+        let activo = store.existente(nombre: texto, doctor: doctor)?.activo == true
+        return !enCatalogo && !activo
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    TextField("Nombre del procedimiento", text: $propio)
-                    Picker("Especialidad", selection: $especialidadPropio) {
-                        ForEach(CatalogoProcedimientos.especialidades, id: \.self) { Text($0) }
+                if puedeCrear {
+                    Section {
+                        Button { creando = texto } label: {
+                            Label("Crear «\(texto)»", systemImage: "plus.circle.fill").font(.body.weight(.semibold))
+                        }
+                    } footer: {
+                        Text("No está en la lista. Créalo y elige a qué especialidad pertenece.")
                     }
-                } header: {
-                    Text("¿No está en la lista? Agrégalo")
+                }
+                let mios = propios.filter { coincide($0.nombre) }
+                if !mios.isEmpty {
+                    Section("Creados por ti") {
+                        ForEach(mios) { p in
+                            HStack {
+                                Text(p.nombre).foregroundStyle(.secondary)
+                                Spacer()
+                                Text(p.especialidad).font(.caption).foregroundStyle(.secondary)
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(.secondary).font(.title3)
+                            }
+                        }
+                    }
                 }
                 ForEach(CatalogoProcedimientos.especialidades, id: \.self) { esp in
-                    let items = CatalogoProcedimientos.items.filter { $0.especialidad == esp }
-                    Section {
-                        ForEach(items) { it in
-                            let ya = activos.contains(it.clave)
-                            Button {
-                                if marcados.contains(it.clave) { marcados.remove(it.clave) } else { marcados.insert(it.clave) }
-                            } label: {
-                                HStack {
-                                    Text(it.nombre).foregroundStyle(ya ? .secondary : .primary)
-                                    Spacer()
-                                    Image(systemName: ya || marcados.contains(it.clave) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(ya ? Color.secondary : (marcados.contains(it.clave) ? Color.accentColor : Color.secondary))
-                                        .font(.title3)
+                    let items = CatalogoProcedimientos.items.filter { $0.especialidad == esp && coincide($0.nombre) }
+                    if !items.isEmpty {
+                        Section {
+                            ForEach(items) { it in fila(it) }
+                        } header: {
+                            HStack {
+                                Text(esp)
+                                Spacer()
+                                let libres = items.map(\.clave).filter { !activos.contains($0) }
+                                if !libres.isEmpty && texto.isEmpty {
+                                    Button(libres.allSatisfy(marcados.contains) ? "Quitar todos" : "Marcar todos") {
+                                        if libres.allSatisfy(marcados.contains) { marcados.subtract(libres) } else { marcados.formUnion(libres) }
+                                    }
+                                    .font(.caption).textCase(nil)
                                 }
-                            }
-                            .disabled(ya)
-                        }
-                    } header: {
-                        HStack {
-                            Text(esp)
-                            Spacer()
-                            let libres = items.map(\.clave).filter { !activos.contains($0) }
-                            if !libres.isEmpty {
-                                Button(libres.allSatisfy(marcados.contains) ? "Quitar todos" : "Marcar todos") {
-                                    if libres.allSatisfy(marcados.contains) { marcados.subtract(libres) } else { marcados.formUnion(libres) }
-                                }
-                                .font(.caption).textCase(nil)
                             }
                         }
                     }
                 }
+                if !texto.isEmpty && !puedeCrear && CatalogoProcedimientos.items.allSatisfy({ !coincide($0.nombre) }) && propios.allSatisfy({ !coincide($0.nombre) }) {
+                    Text("Escribe al menos 3 letras para crearlo.").foregroundStyle(.secondary)
+                }
             }
+            .searchable(text: $busqueda, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar o crear procedimiento")
             .navigationTitle("Mis procedimientos")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar", systemImage: "xmark") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    if guardando { ProgressView() } else {
-                        let total = marcados.count + (propio.trimmingCharacters(in: .whitespaces).isEmpty ? 0 : 1)
-                        Button(total == 0 ? "Listo" : "Agregar \(total)", systemImage: "checkmark") {
-                            guardando = true
-                            Task {
-                                let items = CatalogoProcedimientos.items.filter { marcados.contains($0.clave) }
-                                await store.activar(items, doctor: doctor, clinica: clinica)
-                                let n = propio.trimmingCharacters(in: .whitespaces)
-                                if !n.isEmpty { await store.agregarPropio(nombre: n, especialidad: especialidadPropio, doctor: doctor, clinica: clinica) }
-                                guardando = false
-                                if store.error == nil { dismiss() }
-                            }
+                ToolbarItem(placement: .cancellationAction) { Button("Cerrar", systemImage: "xmark") { dismiss() } }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if !marcados.isEmpty {
+                    Button {
+                        guardando = true
+                        Task {
+                            await store.activar(CatalogoProcedimientos.items.filter { marcados.contains($0.clave) }, doctor: doctor, clinica: clinica)
+                            guardando = false
+                            if store.error == nil { dismiss() }
                         }
+                    } label: {
+                        Group {
+                            if guardando { ProgressView() }
+                            else { Text(marcados.count == 1 ? "Agregar 1 procedimiento" : "Agregar \(marcados.count) procedimientos") }
+                        }
+                        .font(.headline).frame(maxWidth: .infinity, minHeight: 34)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .padding(.horizontal).padding(.bottom, 8)
+                    .disabled(guardando)
                 }
+            }
+            .sheet(item: Binding(get: { creando.map(Creando.init) }, set: { creando = $0?.nombre })) { c in
+                CrearProcedimientoView(nombre: c.nombre, doctor: doctor, clinica: clinica) { busqueda = "" }
+                    .presentationDetents([.medium])
+            }
+        }
+    }
+
+    private struct Creando: Identifiable { let nombre: String; var id: String { nombre } }
+
+    private func fila(_ it: CatalogoProcedimientos.Item) -> some View {
+        let ya = activos.contains(it.clave)
+        let marcado = marcados.contains(it.clave)
+        return Button {
+            if marcado { marcados.remove(it.clave) } else { marcados.insert(it.clave) }
+        } label: {
+            HStack {
+                Text(it.nombre).foregroundStyle(ya ? .secondary : .primary)
+                Spacer()
+                if ya { Text("Ya lo tienes").font(.caption).foregroundStyle(.secondary) }
+                Image(systemName: ya || marcado ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(ya ? Color.secondary : (marcado ? Color.accentColor : Color.secondary))
+                    .font(.title3)
+            }
+        }
+        .disabled(ya)
+    }
+}
+
+/// Crear un procedimiento propio: la especialidad es obligatoria.
+struct CrearProcedimientoView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(PreciosStore.self) private var store
+    @State var nombre: String
+    let doctor: UUID
+    let clinica: UUID
+    var alCrear: () -> Void
+    @State private var especialidad: String?
+    @State private var guardando = false
+    @State private var aviso: String?
+
+    private var limpio: String { nombre.trimmingCharacters(in: .whitespaces) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Nombre") { TextField("Nombre del procedimiento", text: $nombre) }
+                Section {
+                    Picker("Especialidad", selection: $especialidad) {
+                        Text("Elige una").tag(String?.none)
+                        ForEach(CatalogoProcedimientos.especialidades, id: \.self) { Text($0).tag(Optional($0)) }
+                    }
+                } footer: {
+                    if let aviso { Text(aviso).foregroundStyle(.red) }
+                }
+                Section {
+                    Button {
+                        guard let especialidad else { return }
+                        guardando = true
+                        Task {
+                            if await store.agregarPropio(nombre: limpio, especialidad: especialidad, doctor: doctor, clinica: clinica) {
+                                alCrear(); dismiss()
+                            } else {
+                                aviso = store.error; store.error = nil
+                            }
+                            guardando = false
+                        }
+                    } label: {
+                        Group { if guardando { ProgressView() } else { Text("Crear procedimiento") } }
+                            .font(.headline).frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(especialidad == nil || limpio.count < 3 || guardando)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+            }
+            .navigationTitle("Nuevo procedimiento")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancelar", systemImage: "xmark") { dismiss() } }
             }
         }
     }

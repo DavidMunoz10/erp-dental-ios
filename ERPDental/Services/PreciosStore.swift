@@ -27,7 +27,12 @@ final class PreciosStore {
         return activos.filter { $0.precio == nil }.count
     }
 
+    private var cargandoAhora = false
+
     func cargar() async {
+        guard !cargandoAhora else { return }
+        cargandoAhora = true
+        defer { cargandoAhora = false }
         #if DEBUG
         if ModoDemo.activo { if !cargado { precios = ModoDemo.precios(); cargado = true }; return }
         #endif
@@ -39,6 +44,8 @@ final class PreciosStore {
             precios = ps
             margenes = Dictionary(uniqueKeysWithValues: ajs.map { ($0.doctor_id, $0.margen_minimo) })
             cargado = true
+        } catch is CancellationError {
+        } catch let e as URLError where e.code == .cancelled {
         } catch {
             self.error = "No se pudieron cargar los precios: \(error.localizedDescription)"
         }
@@ -55,8 +62,27 @@ final class PreciosStore {
         await insertar(nuevos)
     }
 
-    func agregarPropio(nombre: String, especialidad: String, doctor: UUID, clinica: UUID) async {
-        await insertar([Precio(clinicaId: clinica, doctorId: doctor, especialidad: especialidad, nombre: nombre)])
+    /// Mismo criterio que el índice único de la base: sin mayúsculas, acentos ni espacios extra.
+    static func normalizar(_ s: String) -> String {
+        s.trimmingCharacters(in: .whitespacesAndNewlines).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .init(identifier: "es_MX"))
+    }
+
+    /// Procedimiento del doctor con ese nombre, aunque lo haya quitado de su lista.
+    func existente(nombre: String, doctor: UUID) -> Precio? {
+        let n = Self.normalizar(nombre)
+        return precios.first { $0.doctorId == doctor && Self.normalizar($0.nombre) == n }
+    }
+
+    /// Crea un procedimiento propio. Si ya existía (quitado), lo regresa en vez de duplicarlo.
+    func agregarPropio(nombre: String, especialidad: String, doctor: UUID, clinica: UUID) async -> Bool {
+        let limpio = nombre.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let ya = existente(nombre: limpio, doctor: doctor) {
+            if ya.activo { error = "Ya tienes «\(ya.nombre)» en tu lista."; return false }
+            await cambiar(ya, activo: true)
+            return error == nil
+        }
+        await insertar([Precio(clinicaId: clinica, doctorId: doctor, especialidad: especialidad, nombre: limpio)])
+        return error == nil
     }
 
     private func insertar(_ nuevos: [Precio]) async {
@@ -73,6 +99,8 @@ final class PreciosStore {
                                            especialidad: $0.especialidad, nombre: $0.nombre) })
                 .select().execute().value
             precios += r
+        } catch let e as PostgrestError where e.code == "23505" {
+            self.error = "Ya existe un procedimiento con ese nombre."
         } catch {
             self.error = "No se pudieron agregar: \(error.localizedDescription)"
         }
