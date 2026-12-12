@@ -64,7 +64,14 @@ enum ModoDemo {
             Cuota(clinicaId: clinicaId, presupuestoId: a.id, pacienteId: olivia, numero: i + 1,
                   fecha: Presupuesto.formato.string(from: cal.date(byAdding: .day, value: c.0, to: Date())!), monto: c.1)
         }
-        return ([b, a], [pago], cuotas)
+        let hoy = Presupuesto.formato.string(from: Date())
+        let deHoy = [
+            Pago(folio: 2, clinicaId: clinicaId, pacienteId: pacientes[1].id, monto: 800, forma: .efectivo, notas: "Consulta de valoración",
+                 fecha: hoy, registradoPor: perfil.id, registradoEn: Date().addingTimeInterval(-7200)),
+            Pago(folio: 3, clinicaId: clinicaId, pacienteId: pacientes[3].id, monto: 1_500, forma: .tarjetaDebito, referencia: "4417",
+                 notas: "Limpieza", fecha: hoy, registradoPor: perfil.id, registradoEn: Date().addingTimeInterval(-3600)),
+        ]
+        return ([b, a], [pago] + deHoy, cuotas)
     }
 
     static func citas() -> [Cita] {

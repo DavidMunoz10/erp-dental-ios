@@ -70,7 +70,7 @@ struct FilaPago: View {
             if pago.cancelado {
                 Text(Dinero.texto(pago.monto)).strikethrough().foregroundStyle(.secondary).monospacedDigit()
             } else {
-                Text(Dinero.texto(pago.monto)).foregroundStyle(.green).monospacedDigit()
+                Text(Dinero.texto(pago.monto)).foregroundStyle(Color.marino).monospacedDigit()
             }
         }
     }
