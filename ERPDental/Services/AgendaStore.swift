@@ -57,6 +57,7 @@ final class AgendaStore {
             async let p: [Paciente] = supabase.from("pacientes").select().order("nombre").execute().value
             (doctores, pacientes) = try await (d, p)
         } catch {
+            if error.esCancelacion { return }
             self.error = error.localizedDescription
         }
         await cargarPorRevisar()
@@ -108,6 +109,7 @@ final class AgendaStore {
             citas.append(contentsOf: nuevas)
             rangosCargados.append(desde..<hasta)
         } catch {
+            if error.esCancelacion { return }
             self.error = error.localizedDescription
         }
     }
@@ -227,6 +229,7 @@ final class AgendaStore {
             citas.removeAll { ids.contains($0.id) }
             citas.append(contentsOf: nuevas)
         } catch {
+            if error.esCancelacion { return }
             self.error = "No se pudo cargar el historial: \(error.localizedDescription)"
         }
     }
@@ -285,5 +288,14 @@ final class AgendaStore {
     func dejarDeEscuchar() async {
         if let canal { await supabase.removeChannel(canal) }
         canal = nil
+    }
+}
+
+extension Error {
+    /// Carga cancelada porque la vista cambió o desapareció: no es un error que mostrar.
+    var esCancelacion: Bool {
+        if self is CancellationError { return true }
+        if let u = self as? URLError, u.code == .cancelled { return true }
+        return (self as NSError).domain == NSURLErrorDomain && (self as NSError).code == NSURLErrorCancelled
     }
 }

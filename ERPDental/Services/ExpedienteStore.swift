@@ -58,6 +58,7 @@ final class ExpedienteStore {
                 aclaraciones = Dictionary(grouping: a, by: \.notaId)
             }
         } catch {
+            if error.esCancelacion { return }
             self.error = "No se pudo cargar el expediente: \(error.localizedDescription)"
         }
     }
@@ -168,6 +169,7 @@ final class ExpedienteStore {
                 .order("fecha", ascending: false).order("subido_en", ascending: false).execute().value
             (odontograma, archivos) = try await (o, a)
         } catch {
+            if error.esCancelacion { return }
             self.error = "No se pudo cargar el odontograma ni los archivos: \(error.localizedDescription)"
         }
     }
