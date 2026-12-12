@@ -17,6 +17,7 @@ final class ExpedienteStore {
     var porRevisar: [Cuestionario] { cuestionarios.filter(\.porRevisar) }
     var odontograma: [RegistroDental] = []
     var archivos: [ArchivoPaciente] = []
+    var presupuestos: [Presupuesto] = []
     /// Imágenes ya descargadas (miniaturas y vista completa), por ruta.
     var imagenes: [String: Data] = [:]
     var cargando = false
@@ -169,6 +170,110 @@ final class ExpedienteStore {
             (odontograma, archivos) = try await (o, a)
         } catch {
             self.error = "No se pudo cargar el odontograma ni los archivos: \(error.localizedDescription)"
+        }
+        await cargarPresupuestos()
+    }
+
+    // MARK: Presupuestos
+
+    func cargarPresupuestos() async {
+        #if DEBUG
+        if ModoDemo.activo { return }
+        #endif
+        do {
+            presupuestos = try await supabase.from("presupuestos").select("*, presupuesto_partidas(*)")
+                .eq("paciente_id", value: paciente.id).order("creado_en", ascending: false).execute().value
+        } catch {
+            self.error = "No se pudieron cargar los presupuestos: \(error.localizedDescription)"
+        }
+    }
+
+    /// Borrador con lo pendiente del odontograma y el precio que el doctor tiene para cada cosa.
+    func borradorPresupuesto(doctor: UUID, precios: [Precio]) -> Presupuesto {
+        var p = Presupuesto(clinicaId: paciente.clinicaId, pacienteId: paciente.id, doctorId: doctor)
+        p.partidas = planTratamiento.enumerated().map { i, r in partida(de: r, presupuesto: p.id, precios: precios, orden: i) }
+        return p
+    }
+
+    /// Vuelve a poner los precios de otro doctor a las partidas que vienen del odontograma.
+    func repreciar(_ p: inout Presupuesto, precios: [Precio]) {
+        for i in p.partidas.indices {
+            guard let oid = p.partidas[i].odontogramaId, let r = odontograma.first(where: { $0.id == oid }) else { continue }
+            let n = partida(de: r, presupuesto: p.id, precios: precios, orden: i)
+            p.partidas[i].precioId = n.precioId
+            p.partidas[i].descripcion = n.descripcion
+            p.partidas[i].precioUnitario = n.precioUnitario
+        }
+    }
+
+    private func partida(de r: RegistroDental, presupuesto: UUID, precios: [Precio], orden: Int) -> Partida {
+        let d = Diente(numero: r.diente)
+        let precio = r.condicion.claves(diente: d, caras: r.caras.count)
+            .lazy.compactMap { c in precios.first { $0.clave == c && $0.precio != nil } }.first
+        let caras = r.caras.isEmpty ? "" : " (" + r.caras.map { $0.nombre(anterior: d.anterior, superior: d.superior) }.joined(separator: ", ") + ")"
+        return Partida(clinicaId: paciente.clinicaId, presupuestoId: presupuesto, precioId: precio?.id, odontogramaId: r.id,
+                       descripcion: (precio?.nombre ?? r.condicion.nombre) + caras, diente: r.diente,
+                       precioUnitario: precio?.precio ?? 0, orden: orden)
+    }
+
+    /// Crea o actualiza un presupuesto pendiente (las partidas se reemplazan completas).
+    func guardar(_ p: Presupuesto) async -> Presupuesto? {
+        var p = p
+        for i in p.partidas.indices { p.partidas[i].orden = i; p.partidas[i].presupuestoId = p.id }
+        #if DEBUG
+        if ModoDemo.activo {
+            if p.folio == nil { p.folio = (presupuestos.compactMap(\.folio).max() ?? 0) + 1; p.creadoEn = Date() }
+            if let i = presupuestos.firstIndex(where: { $0.id == p.id }) { presupuestos[i] = p } else { presupuestos.insert(p, at: 0) }
+            return p
+        }
+        #endif
+        struct Cabecera: Encodable {
+            let id: UUID, clinica_id: UUID, paciente_id: UUID, doctor_id: UUID, descuento: Decimal, notas: String?, vigente_hasta: String
+        }
+        struct Cambio: Encodable { let doctor_id: UUID, descuento: Decimal, notas: String?, vigente_hasta: String }
+        do {
+            let existe = presupuestos.contains { $0.id == p.id }
+            if existe {
+                try await supabase.from("presupuestos")
+                    .update(Cambio(doctor_id: p.doctorId, descuento: p.descuento, notas: p.notas, vigente_hasta: p.vigenteHasta))
+                    .eq("id", value: p.id).execute()
+                try await supabase.from("presupuesto_partidas").delete().eq("presupuesto_id", value: p.id).execute()
+            } else {
+                try await supabase.from("presupuestos")
+                    .insert(Cabecera(id: p.id, clinica_id: p.clinicaId, paciente_id: p.pacienteId, doctor_id: p.doctorId,
+                                     descuento: p.descuento, notas: p.notas, vigente_hasta: p.vigenteHasta))
+                    .execute()
+            }
+            if !p.partidas.isEmpty {
+                try await supabase.from("presupuesto_partidas").insert(p.partidas).execute()
+            }
+            let r: Presupuesto = try await supabase.from("presupuestos").select("*, presupuesto_partidas(*)")
+                .eq("id", value: p.id).single().execute().value
+            if let i = presupuestos.firstIndex(where: { $0.id == p.id }) { presupuestos[i] = r } else { presupuestos.insert(r, at: 0) }
+            return r
+        } catch {
+            self.error = "No se pudo guardar el presupuesto: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
+    func responder(_ p: Presupuesto, _ estado: EstadoPresupuesto) async -> Presupuesto? {
+        #if DEBUG
+        if ModoDemo.activo {
+            guard let i = presupuestos.firstIndex(where: { $0.id == p.id }) else { return nil }
+            presupuestos[i].estado = estado; presupuestos[i].respondidoEn = Date()
+            return presupuestos[i]
+        }
+        #endif
+        struct Cambio: Encodable { let estado: EstadoPresupuesto }
+        do {
+            let r: Presupuesto = try await supabase.from("presupuestos").update(Cambio(estado: estado))
+                .eq("id", value: p.id).select("*, presupuesto_partidas(*)").single().execute().value
+            if let i = presupuestos.firstIndex(where: { $0.id == p.id }) { presupuestos[i] = r }
+            return r
+        } catch {
+            self.error = "No se pudo actualizar el presupuesto: \(error.localizedDescription)"
+            return nil
         }
     }
 

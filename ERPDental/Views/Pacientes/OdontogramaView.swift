@@ -39,6 +39,8 @@ struct OdontogramaSecciones: View {
             }
         }
         .sheet(item: $dienteAbierto) { d in DienteView(store: store, diente: d) }
+
+        PresupuestosSeccion(store: store)
     }
 }
 

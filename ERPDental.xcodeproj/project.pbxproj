@@ -24,9 +24,11 @@
 		360F56E0DAFBA3CD026DDF4E /* CuestionarioEnlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */; };
 		59DCD63554F988ECE5970CE3 /* ProgramacionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */; };
 		59E306D3598C997074EC43FC /* AdministracionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776BEF0CFEB3DD2EA3340CFE /* AdministracionView.swift */; };
+		5C8104585941C316648752EE /* PresupuestoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E404F03911E3C6D3B8C762A0 /* PresupuestoView.swift */; };
 		5FDD46CEF939EFC152ECA3F9 /* Extensiones.swift in Sources */ = {isa = PBXBuildFile; fileRef = B81201A50F22B69A563F3BE2 /* Extensiones.swift */; };
 		66DFC19DB2A0A05701FF713D /* ArchivosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D7146D20414A15D3C7000F4 /* ArchivosView.swift */; };
 		6CE20A3FF88D564103FECE4B /* NotaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D7C9DB3F854283D4DF7204 /* NotaView.swift */; };
+		7445DC6E59C998E75AB1DCAE /* Presupuesto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F5A226D7A6FAD8EEB84862B /* Presupuesto.swift */; };
 		77A21BC4E31BD37F938C5907 /* PreciosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6807010B96B4317BC4C3443A /* PreciosView.swift */; };
 		7950C2B9C02A9130B1070230 /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976F571D6A5901E130BFD94D /* SupabaseConfig.swift */; };
 		79EDF685709417CF5496E5AE /* FichaPacienteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C40412858903F9C6D14340D /* FichaPacienteView.swift */; };
@@ -67,6 +69,7 @@
 		93947F670825C2FC4001E44E /* AgendaStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaStore.swift; sourceTree = "<group>"; };
 		976F571D6A5901E130BFD94D /* SupabaseConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseConfig.swift; sourceTree = "<group>"; };
 		9A1A23DD539F2C4AAFCEA9FF /* Odontograma.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Odontograma.swift; sourceTree = "<group>"; };
+		9F5A226D7A6FAD8EEB84862B /* Presupuesto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presupuesto.swift; sourceTree = "<group>"; };
 		A78D7FE6EC33DA33B2738991 /* CitaFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitaFormView.swift; sourceTree = "<group>"; };
 		A90DE30B925E4746D2F56DA5 /* RevisionCuestionarioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevisionCuestionarioView.swift; sourceTree = "<group>"; };
 		AC014CABE6D90BDD1E878101 /* ModoDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModoDemo.swift; sourceTree = "<group>"; };
@@ -79,6 +82,7 @@
 		C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuestionarioEnlace.swift; sourceTree = "<group>"; };
 		D1BE43689ED52A014007F27F /* Expediente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expediente.swift; sourceTree = "<group>"; };
 		D6A627912FA8D6B96F3EF526 /* ERPDentalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ERPDentalApp.swift; sourceTree = "<group>"; };
+		E404F03911E3C6D3B8C762A0 /* PresupuestoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresupuestoView.swift; sourceTree = "<group>"; };
 		E8D69210C2CA3067DC536833 /* OdontogramaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdontogramaView.swift; sourceTree = "<group>"; };
 		F3ADCCB06460F547240D10D7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacienteFormView.swift; sourceTree = "<group>"; };
@@ -181,6 +185,7 @@
 				E8D69210C2CA3067DC536833 /* OdontogramaView.swift */,
 				FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */,
 				B31FD4CA622CDD542BED97F1 /* PacientesView.swift */,
+				E404F03911E3C6D3B8C762A0 /* PresupuestoView.swift */,
 				A90DE30B925E4746D2F56DA5 /* RevisionCuestionarioView.swift */,
 			);
 			path = Pacientes;
@@ -193,6 +198,7 @@
 				380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */,
 				9A1A23DD539F2C4AAFCEA9FF /* Odontograma.swift */,
 				AFA2DA1F54DA52E305C7C6DD /* Precios.swift */,
+				9F5A226D7A6FAD8EEB84862B /* Presupuesto.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -355,6 +361,8 @@
 				FA7BE37F0B8646BC62897B3B /* Precios.swift in Sources */,
 				310497D27ABE07B8F70EA6F0 /* PreciosStore.swift in Sources */,
 				77A21BC4E31BD37F938C5907 /* PreciosView.swift in Sources */,
+				7445DC6E59C998E75AB1DCAE /* Presupuesto.swift in Sources */,
+				5C8104585941C316648752EE /* PresupuestoView.swift in Sources */,
 				59DCD63554F988ECE5970CE3 /* ProgramacionView.swift in Sources */,
 				7EB249DCE166D22DF0D29EF4 /* RevisionCuestionarioView.swift in Sources */,
 				31FBD314DF5B4919F346E070 /* SesionStore.swift in Sources */,
