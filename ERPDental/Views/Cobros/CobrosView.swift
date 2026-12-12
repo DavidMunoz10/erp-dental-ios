@@ -339,24 +339,53 @@ struct ReciboPDF: View {
 struct PresupuestosView: View {
     @Environment(CobrosStore.self) private var cobros
     @Environment(AgendaStore.self) private var agenda
-    @State private var filtro = Filtro.porCobrar
+    @State private var filtro = Filtro.cobranza
     @State private var abierto: Presupuesto?
     @State private var busqueda = ""
 
-    enum Filtro: String, CaseIterable { case porCobrar = "Por cobrar", pendientes = "Sin respuesta", todos = "Todos" }
+    enum Filtro: String, CaseIterable { case cobranza = "Cobranza", porCobrar = "Por cobrar", pendientes = "Sin respuesta", todos = "Todos" }
 
     private func paciente(_ id: UUID) -> Paciente? { agenda.pacientes.first { $0.id == id } }
 
     private var lista: [Presupuesto] {
         cobros.presupuestos.filter { p in
             let pasa = switch filtro {
-            case .porCobrar: cobros.resta(p) > 0
+            case .cobranza, .porCobrar: cobros.resta(p) > 0
             case .pendientes: p.estado == .pendiente
             case .todos: true
             }
             guard pasa else { return false }
             if busqueda.isEmpty { return true }
             return PreciosStore.normalizar(paciente(p.pacienteId)?.nombreCompleto ?? "").contains(PreciosStore.normalizar(busqueda))
+        }
+    }
+
+    @ViewBuilder private var cobranza: some View {
+        let todos = cobros.cobranza(dias: 7).filter { c in
+            busqueda.isEmpty || PreciosStore.normalizar(paciente(c.presupuesto.pacienteId)?.nombreCompleto ?? "").contains(PreciosStore.normalizar(busqueda))
+        }
+        let grupos: [(String, [CobrosStore.Cobro])] = [
+            ("Atrasados", todos.filter { $0.estado.vencida }),
+            ("Hoy", todos.filter { $0.estado.esHoy }),
+            ("Próximos 7 días", todos.filter { !$0.estado.vencida && !$0.estado.esHoy }),
+        ]
+        if todos.isEmpty {
+            Section { Text("No hay cobros pendientes esta semana.").foregroundStyle(.secondary) }
+        }
+        ForEach(grupos.filter { !$0.1.isEmpty }, id: \.0) { titulo, lista in
+            Section {
+                ForEach(lista) { c in
+                    if let pac = paciente(c.presupuesto.pacienteId) {
+                        FilaCobro(cobro: c, paciente: pac) { abierto = c.presupuesto }
+                    }
+                }
+            } header: {
+                HStack {
+                    Text(titulo).foregroundStyle(titulo == "Atrasados" ? .red : .secondary)
+                    Spacer()
+                    Text(Dinero.texto(lista.reduce(Decimal(0)) { $0 + $1.estado.pendiente }))
+                }
+            }
         }
     }
 
@@ -370,11 +399,14 @@ struct PresupuestosView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                if filtro == .porCobrar {
+                if filtro == .porCobrar || filtro == .cobranza {
                     let total = cobros.presupuestos.reduce(Decimal(0)) { $0 + cobros.resta($1) }
                     Text("Por cobrar en total: \(Dinero.texto(total))").font(.subheadline.weight(.semibold))
                 }
             }
+            if filtro == .cobranza {
+                cobranza
+            } else {
             Section {
                 if lista.isEmpty {
                     Text(filtro == .porCobrar ? "Nadie debe nada." : "No hay presupuestos.").foregroundStyle(.secondary)
@@ -390,10 +422,11 @@ struct PresupuestosView: View {
                 }
             } header: {
                 Text(filtro.rawValue)
-                    .sheet(item: $abierto) { p in
-                        if let pac = paciente(p.pacienteId) { PresupuestoView(paciente: pac, presupuesto: p) }
-                    }
             }
+            }
+        }
+        .sheet(item: $abierto) { p in
+            if let pac = paciente(p.pacienteId) { PresupuestoView(paciente: pac, presupuesto: p) }
         }
         .searchable(text: $busqueda, prompt: "Buscar paciente")
         .navigationTitle("Presupuestos")
@@ -404,5 +437,39 @@ struct PresupuestosView: View {
                 ContentUnavailableView("No se pudo cargar", systemImage: "exclamationmark.triangle", description: Text(e))
             }
         }
+    }
+}
+
+
+struct FilaCobro: View {
+    @Environment(CobrosStore.self) private var cobros
+    let cobro: CobrosStore.Cobro
+    let paciente: Paciente
+    var abrir: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: abrir) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(paciente.nombreCompleto).font(.body.weight(.medium))
+                    Text(detalle).font(.caption).foregroundStyle(cobro.estado.vencida ? .red : .secondary)
+                    if let r = cobros.ultimoRecordatorio(paciente: paciente.id), let f = r.enviadoEn {
+                        Text("Recordado \(f.formatted(.relative(presentation: .named)))").font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Text(Dinero.texto(cobro.estado.pendiente)).font(.body.weight(.semibold)).monospacedDigit()
+            BotonRecordar(cobro: cobro, paciente: paciente, compacto: true)
+        }
+    }
+
+    private var detalle: String {
+        let e = cobro.estado
+        let cuando = e.vencida ? "atrasado \(e.atraso) \(e.atraso == 1 ? "día" : "días")"
+            : e.esHoy ? "toca hoy" : e.cuota.dia.formatted(.dateTime.weekday(.wide).day())
+        return "\(e.etiqueta) · \(cuando)"
     }
 }

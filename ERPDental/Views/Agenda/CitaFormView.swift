@@ -39,8 +39,14 @@ struct CitaFormView: View {
                 }
                 if sesion.puedeVer(.presupuestos), let pid = cita.pacienteId, cobros.saldo(paciente: pid) > 0 {
                     Section {
-                        Label("Tiene saldo pendiente de \(Dinero.texto(cobros.saldo(paciente: pid)))", systemImage: "dollarsign.circle.fill")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
+                        let hoy = cobros.porCobrarHoy(paciente: pid)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label(hoy > 0 ? "Hoy toca cobrarle \(Dinero.texto(hoy))" : "Tiene saldo pendiente",
+                                  systemImage: "dollarsign.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Saldo total: \(Dinero.texto(cobros.saldo(paciente: pid)))").font(.caption)
+                        }
+                        .foregroundStyle(hoy > 0 ? .red : .orange)
                     }
                 }
                 Section {

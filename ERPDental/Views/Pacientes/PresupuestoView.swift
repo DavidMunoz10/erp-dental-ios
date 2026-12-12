@@ -109,6 +109,8 @@ struct PresupuestoView: View {
     @State private var pdf: URL?
     @State private var confirmar: EstadoPresupuesto?
     @State private var cobrando = false
+    @State private var aceptando = false
+    @State private var ajustandoPlan = false
     @State private var pagoAbierto: Pago?
 
     init(paciente: Paciente, presupuesto: Presupuesto, expediente: ExpedienteStore? = nil) {
@@ -204,11 +206,27 @@ struct PresupuestoView: View {
                                 Label("Registrar pago", systemImage: "plus.circle.fill").font(.body.weight(.semibold))
                             }
                         }
+                        if let c = cobros.proximaCuota(presupuesto) {
+                            BotonRecordar(cobro: .init(presupuesto: presupuesto, estado: c), paciente: paciente)
+                        }
                         ForEach(cobros.pagos(delPresupuesto: presupuesto.id)) { p in
                             Button { pagoAbierto = p } label: { FilaPago(pago: p) }.tint(.primary)
                         }
                     } header: {
                         Text("Pagos")
+                    }
+
+                    Section {
+                        ForEach(cobros.estadoCuotas(presupuesto)) { FilaCuota(estado: $0) }
+                        if cobros.resta(presupuesto) > 0 {
+                            Button("Ajustar plan de pagos", systemImage: "calendar.badge.clock") { ajustandoPlan = true }
+                        }
+                    } header: {
+                        Text("Plan de pagos")
+                    } footer: {
+                        if cobros.estadoCuotas(presupuesto).first?.cuota.supuesta == true {
+                            Text("No tiene plan: se espera el pago completo. Ajústalo si va a pagar en partes.")
+                        }
                     }
                 }
 
@@ -221,7 +239,7 @@ struct PresupuestoView: View {
                                 .foregroundStyle(.secondary)
                         }
                         if presupuesto.estado == .pendiente {
-                            Button("El paciente lo aceptó", systemImage: "checkmark.circle") { confirmar = .aceptado }
+                            Button("El paciente lo aceptó", systemImage: "checkmark.circle") { aceptando = true }
                             Button("El paciente lo rechazó", systemImage: "xmark.circle", role: .destructive) { confirmar = .rechazado }
                         } else if presupuesto.estado == .aceptado && cobros.pagado(presupuesto) == 0 {
                             Button("Cancelar presupuesto", systemImage: "nosign", role: .destructive) { confirmar = .cancelado }
@@ -239,6 +257,22 @@ struct PresupuestoView: View {
                 RegistrarPagoView(paciente: paciente, presupuestoInicial: presupuesto.id)
             }
             .sheet(item: $pagoAbierto) { p in PagoView(pago: p, paciente: paciente) }
+            .sheet(isPresented: $aceptando) {
+                PlanPagosView(presupuesto: presupuesto, titulo: "¿Cómo va a pagar?",
+                              boton: "Confirmar: aceptó \(Dinero.texto(presupuesto.total))") { lineas in
+                    guard let r = await cobros.responder(presupuesto, .aceptado) else { return false }
+                    presupuesto = r
+                    pdf = generarPDF()
+                    return await cobros.guardarPlan(r, lineas: lineas)
+                }
+            }
+            .sheet(isPresented: $ajustandoPlan) {
+                PlanPagosView(presupuesto: presupuesto, titulo: "Ajustar plan", boton: "Guardar plan",
+                              lineasIniciales: cobros.estadoCuotas(presupuesto).filter { !$0.cuota.supuesta }
+                                .map { PlanPagos.Linea(fecha: $0.cuota.dia, monto: $0.cuota.monto, citaId: $0.cuota.citaId) }) { lineas in
+                    await cobros.guardarPlan(presupuesto, lineas: lineas)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cerrar", systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .keyboard) {

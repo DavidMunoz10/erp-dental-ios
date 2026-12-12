@@ -64,6 +64,7 @@ struct MainShellView: View {
     private func insignia(_ m: Modulo) -> Int {
         switch m {
         case .pacientes: store.porRevisar.count
+        case .presupuestos: cobros.pacientesPorCobrarHoy
         case .precios: precios.pendientes(doctor: sesion.rol == .doctor ? sesion.perfil?.doctorId : nil)
         default: 0
         }

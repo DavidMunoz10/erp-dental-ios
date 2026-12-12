@@ -40,7 +40,7 @@ enum ModoDemo {
     }
 
     /// Olivia tiene un tratamiento aceptado con un anticipo; Norma, uno pendiente de respuesta.
-    static func cobros() -> ([Presupuesto], [Pago]) {
+    static func cobros() -> ([Presupuesto], [Pago], [Cuota]) {
         let olivia = pacientes[0].id, norma = pacientes[2].id, d = doctores[0].id
         func presupuesto(_ paciente: UUID, folio: Int, estado: EstadoPresupuesto, dias: Int, _ items: [(Int?, String, Decimal)]) -> Presupuesto {
             var p = Presupuesto(clinicaId: clinicaId, pacienteId: paciente, doctorId: d)
@@ -57,7 +57,14 @@ enum ModoDemo {
         let hace10 = Presupuesto.formato.string(from: Calendar.current.date(byAdding: .day, value: -10, to: Date())!)
         let pago = Pago(folio: 1, clinicaId: clinicaId, pacienteId: olivia, presupuestoId: a.id, monto: 4_000, forma: .transferencia,
                         referencia: "BBVA 4821", fecha: hace10, registradoPor: perfil.id, registradoEn: Date())
-        return ([b, a], [pago])
+        // Plan de Olivia: anticipo de $4,000 hace 10 días y 3 pagos de $2,600 cada 15 días (el primero ya venció).
+        let cal = Calendar.current
+        let plan: [(Int, Decimal)] = [(-10, 4_000), (-3, 2_600), (11, 2_600), (25, 2_600)]
+        let cuotas = plan.enumerated().map { i, c in
+            Cuota(clinicaId: clinicaId, presupuestoId: a.id, pacienteId: olivia, numero: i + 1,
+                  fecha: Presupuesto.formato.string(from: cal.date(byAdding: .day, value: c.0, to: Date())!), monto: c.1)
+        }
+        return ([b, a], [pago], cuotas)
     }
 
     static func citas() -> [Cita] {
