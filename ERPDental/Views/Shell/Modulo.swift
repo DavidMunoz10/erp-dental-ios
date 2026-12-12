@@ -20,7 +20,7 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         case .inventario: "Inventario"
         case .recordatorios: "Recordatorios"
         case .crm: "CRM"
-        case .reportes: "Reportes"
+        case .reportes: "Indicadores"
         case .administracion: "Administración"
         case .configuracion: "Configuración"
         }
@@ -39,7 +39,7 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         case .inventario: "shippingbox"
         case .recordatorios: "bell"
         case .crm: "bubble.left.and.bubble.right"
-        case .reportes: "chart.bar"
+        case .reportes: "chart.line.uptrend.xyaxis"
         case .administracion: "person.badge.key"
         case .configuracion: "gearshape"
         }
@@ -53,7 +53,8 @@ enum Modulo: String, CaseIterable, Identifiable, Hashable {
         case .casosClinicos, .precios: [.admin, .doctor]
         case .laboratorio: [.admin, .doctor, .recepcion]
         case .presupuestos, .crm: [.admin, .recepcion, .doctor]
-        case .tesoreria, .reportes, .administracion: [.admin]
+        case .tesoreria, .reportes: [.admin, .doctor]
+        case .administracion: [.admin]
         case .inventario: [.admin, .asistente, .recepcion]
         }
     }

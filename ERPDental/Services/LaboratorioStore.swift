@@ -14,6 +14,12 @@ final class LaboratorioStore {
 
     func laboratorio(_ id: UUID?) -> Laboratorio? { laboratorios.first { $0.id == id } }
     func ordenes(de lab: UUID) -> [OrdenLab] { ordenes.filter { $0.laboratorioId == lab } }
+    /// Trabajos activos asignados a un doctor que también es técnico.
+    func trabajosDeTecnico(_ doctor: UUID?) -> [OrdenLab] {
+        guard let doctor else { return [] }
+        let labs = Set(laboratorios.filter { $0.doctorId == doctor }.map(\.id))
+        return ordenes.filter { labs.contains($0.laboratorioId) && !$0.estado.cerrada }
+    }
     var activas: [OrdenLab] { ordenes.filter { !$0.estado.cerrada } }
     /// Trabajos que no han llegado y la cita para colocarlos es en los próximos 2 días, o ya se pasó la fecha prometida.
     var porRevisar: [OrdenLab] { ordenes.filter { $0.enRiesgo() || $0.atrasada } }
@@ -75,11 +81,11 @@ final class LaboratorioStore {
             if laboratorios.contains(where: { $0.id == lab.id }) {
                 struct Cambio: Encodable {
                     let nombre: String, contacto: String?, ciudad: String?, telefono: String?, correo: String?
-                    let especialidades: String?, dias_entrega: Int?, notas: String?, activo: Bool
+                    let especialidades: String?, dias_entrega: Int?, notas: String?, activo: Bool, doctor_id: UUID?
                 }
                 let r: Laboratorio = try await supabase.from("laboratorios")
                     .update(Cambio(nombre: lab.nombre, contacto: lab.contacto, ciudad: lab.ciudad, telefono: lab.telefono, correo: lab.correo,
-                                   especialidades: lab.especialidades, dias_entrega: lab.diasEntrega, notas: lab.notas, activo: lab.activo))
+                                   especialidades: lab.especialidades, dias_entrega: lab.diasEntrega, notas: lab.notas, activo: lab.activo, doctor_id: lab.doctorId))
                     .eq("id", value: lab.id).select().single().execute().value
                 if let i = laboratorios.firstIndex(where: { $0.id == lab.id }) { laboratorios[i] = r }
             } else {

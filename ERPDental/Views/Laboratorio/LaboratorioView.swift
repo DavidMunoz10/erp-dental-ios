@@ -242,6 +242,7 @@ struct LaboratorioFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(LaboratorioStore.self) private var lab
     @Environment(SesionStore.self) private var sesion
+    @Environment(AgendaStore.self) private var agenda
     let laboratorio: Laboratorio?
     @State private var l = Laboratorio(clinicaId: UUID(), nombre: "")
     @State private var dias = ""
@@ -257,6 +258,14 @@ struct LaboratorioFormView: View {
                 Section {
                     TextField("Celular (WhatsApp)", text: opcional(\.telefono)).keyboardType(.phonePad)
                     TextField("Correo", text: opcional(\.correo)).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+                }
+                Section {
+                    Picker("Técnico interno", selection: $l.doctorId) {
+                        Text("No, es externo").tag(UUID?.none)
+                        ForEach(agenda.doctores.filter(\.activo)) { Text($0.nombre).tag(UUID?.some($0.id)) }
+                    }
+                } footer: {
+                    Text("Si uno de nuestros doctores hace este trabajo, sus órdenes le aparecen en Indicadores.")
                 }
                 Section {
                     TextField("Qué hace (zirconia, prótesis, alineadores…)", text: opcional(\.especialidades), axis: .vertical)

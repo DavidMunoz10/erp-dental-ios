@@ -102,6 +102,8 @@ enum ModoDemo {
                         telefono: "8187654321", especialidades: "Prótesis removibles, guardas", diasEntrega: 10),
             Laboratorio(clinicaId: clinicaId, nombre: "Alinea Lab", contacto: "Luis Pérez", ciudad: "CDMX",
                         telefono: "5511223344", especialidades: "Alineadores, retenedores", diasEntrega: 15),
+            Laboratorio(clinicaId: clinicaId, nombre: "Técnico: Dr. Jaime", contacto: "Jaime", ciudad: "En la clínica",
+                        especialidades: "Provisionales, guardas", diasEntrega: 3, doctorId: doctores[2].id),
         ]
         let cal = Calendar.current
         func dia(_ d: Int) -> String { Presupuesto.formato.string(from: cal.date(byAdding: .day, value: d, to: Date())!) }
@@ -143,7 +145,53 @@ enum ModoDemo {
         ]
         eventos[o3.id] = [ev(o3, .estado, .porEnviar, "Orden creada", 1)]
         eventos[o4.id] = [ev(o4, .estado, .colocada, nil, 400), ev(o4, .estado, .recibida, nil, 500), ev(o4, .estado, .porEnviar, "Orden creada", 960)]
-        return (labs, [o3, o1, o2, o4], eventos)
+        var o5 = OrdenLab(clinicaId: clinicaId, laboratorioId: labs[3].id, pacienteId: pacientes[5].id, doctorId: doctores[0].id,
+                          trabajo: "Provisional", piezas: "11", material: "Bisacrílico", estado: .enProceso, fechaEntrega: dia(2))
+        o5.folio = 14; o5.actualizadoEn = hace(3)
+        eventos[o5.id] = [ev(o5, .estado, .enProceso, nil, 3), ev(o5, .estado, .porEnviar, "Orden creada", 4)]
+        return (labs, [o5, o3, o1, o2, o4], eventos)
+    }
+
+    static func indicadores() -> ([IndicadoresStore.CitaResumen], [IndicadoresStore.GastoResumen], [IndicadoresStore.Alta], [Pago]) {
+        var gen = SystemRandomNumberGenerator()
+        let desde = IndicadoresStore.desde
+        let hoy = Date()
+        var citas: [IndicadoresStore.CitaResumen] = []
+        var pagos: [Pago] = []
+        var gastos: [IndicadoresStore.GastoResumen] = []
+        var altas: [IndicadoresStore.Alta] = []
+        var d = desde
+        var folio = 100
+        while d < hoy.sumando(.day, 30) {
+            let finde = Calendar.clinica.component(.weekday, from: d) == 1
+            if !finde {
+                for _ in 0..<Int.random(in: 4...8, using: &gen) {
+                    let pasado = d < hoy.inicioDelDia()
+                    let r = Int.random(in: 0..<100, using: &gen)
+                    let estado: EstadoCita = !pasado ? .programada : (r < 8 ? .noAsistio : (r < 15 ? .cancelada : .atendida))
+                    let p = pacientes.randomElement(using: &gen)!
+                    citas.append(.init(doctorId: doctores.randomElement(using: &gen)!.id, pacienteId: p.id, estado: estado,
+                                       inicio: d.sumando(.hour, Int.random(in: 9...18, using: &gen))))
+                    if pasado, estado == .atendida, r % 2 == 0 {
+                        folio += 1
+                        pagos.append(Pago(folio: folio, clinicaId: clinicaId, pacienteId: p.id, monto: Decimal(Int.random(in: 6...40, using: &gen) * 100),
+                                          forma: [.efectivo, .tarjetaDebito, .transferencia].randomElement(using: &gen)!,
+                                          fecha: Presupuesto.formato.string(from: d), registradoPor: perfil.id, registradoEn: d))
+                    }
+                }
+                if Int.random(in: 0..<4, using: &gen) == 0, d < hoy {
+                    gastos.append(.init(fecha: Presupuesto.formato.string(from: d), monto: Decimal(Int.random(in: 3...25, using: &gen) * 100),
+                                        categoria: [.material, .laboratorio, .servicios, .mensajeria].randomElement(using: &gen)!, canceladoEn: nil))
+                }
+                if Int.random(in: 0..<3, using: &gen) == 0, d < hoy { altas.append(.init(creadoEn: d)) }
+            }
+            if Calendar.clinica.component(.day, from: d) == 1, d < hoy {
+                gastos.append(.init(fecha: Presupuesto.formato.string(from: d), monto: 18_000, categoria: .renta, canceladoEn: nil))
+                gastos.append(.init(fecha: Presupuesto.formato.string(from: d), monto: 24_000, categoria: .nomina, canceladoEn: nil))
+            }
+            d = d.sumando(.day, 1)
+        }
+        return (citas, gastos, altas, pagos)
     }
 }
 #endif

@@ -67,6 +67,7 @@ struct MainShellView: View {
         case .dashboard: DashboardView()
         case .tesoreria: TesoreriaView()
         case .laboratorio: LaboratorioView()
+        case .reportes: IndicadoresView()
         default: ModuloPendienteView(modulo: m)
         }
     }

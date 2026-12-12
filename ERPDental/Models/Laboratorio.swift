@@ -12,10 +12,13 @@ struct Laboratorio: Codable, Identifiable, Hashable {
     var diasEntrega: Int?
     var notas: String?
     var activo: Bool = true
+    /// Si el laboratorio es uno de nuestros doctores (técnico interno).
+    var doctorId: UUID?
 
     enum CodingKeys: String, CodingKey {
         case id, nombre, contacto, ciudad, telefono, correo, especialidades, notas, activo
         case clinicaId = "clinica_id"
+        case doctorId = "doctor_id"
         case diasEntrega = "dias_entrega"
     }
 }
