@@ -155,27 +155,35 @@ struct ArchivoPaciente: Codable, Identifiable, Hashable {
 }
 
 enum TipoArchivo: String, CaseIterable, Codable, Identifiable {
-    case radiografia, foto, documento
+    case antes, despues, radiografia, foto, documento
     var id: String { rawValue }
     var nombre: String {
         switch self {
+        case .antes: "Antes"
+        case .despues: "Después"
         case .radiografia: "Radiografía"
-        case .foto: "Foto"
+        case .foto: "Otra foto"
         case .documento: "Documento"
         }
     }
     var plural: String {
         switch self {
+        case .antes: "Antes"
+        case .despues: "Después"
         case .radiografia: "Radiografías"
-        case .foto: "Fotos"
+        case .foto: "Otras fotos"
         case .documento: "Documentos"
         }
     }
     var icono: String {
         switch self {
+        case .antes: "arrow.uturn.backward.circle"
+        case .despues: "sparkles"
         case .radiografia: "rays"
         case .foto: "camera"
         case .documento: "doc.text"
         }
     }
+    /// Tipos que se guardan en secciones propias (antes y después van juntos arriba).
+    static let otros: [TipoArchivo] = [.radiografia, .foto, .documento]
 }

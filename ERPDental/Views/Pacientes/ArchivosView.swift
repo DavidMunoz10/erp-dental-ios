@@ -3,27 +3,63 @@ import PhotosUI
 import PDFKit
 import UniformTypeIdentifiers
 
-/// Secciones de archivos (radiografías, fotos, documentos) dentro de la List del expediente.
+/// Pestaña Archivos: botones grandes para tomar foto o subir, Antes y Después lado a lado,
+/// y abajo radiografías, otras fotos y documentos.
 struct ArchivosSecciones: View {
     let store: ExpedienteStore
     @State private var abierto: ArchivoPaciente?
+    @State private var agregar = AgregarArchivo()
+
+    private func de(_ t: TipoArchivo) -> [ArchivoPaciente] {
+        store.archivos.filter { $0.tipo == t }.sorted { ($0.fecha, $0.subidoEn ?? .distantPast) < ($1.fecha, $1.subidoEn ?? .distantPast) }
+    }
 
     var body: some View {
-        if store.archivos.isEmpty && !store.cargando {
-            Section {
-                ContentUnavailableView {
-                    Label("Sin archivos", systemImage: "photo.on.rectangle")
-                } description: {
-                    Text("Sube radiografías, fotos o documentos con el botón +.")
+        Section {
+            HStack(spacing: 12) {
+                BotonGrande(titulo: "Tomar foto", icono: "camera.fill") { agregar.camara(tipo: nil, store: store) }
+                Menu {
+                    Button("De la galería de fotos", systemImage: "photo.on.rectangle") { agregar.galeria(tipo: AgregarArchivo.sugerido(store)) }
+                    Button("Documento PDF", systemImage: "doc") { agregar.eligiendoArchivo = true }
+                } label: {
+                    EtiquetaBotonGrande(titulo: "Subir archivo", icono: "square.and.arrow.up")
                 }
             }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            // Van en esta sección porque siempre existe (un ForEach vacío no presentaría nada).
+            .fullScreenCover(item: $abierto) { a in VisorArchivo(store: store, archivo: a) }
+            .modifier(PresentadorArchivos(store: store, agregar: $agregar))
         }
-        ForEach(TipoArchivo.allCases) { tipo in
-            let lista = store.archivos.filter { $0.tipo == tipo }
+
+        Section {
+            let antes = de(.antes), despues = de(.despues)
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    Text("Antes").frame(maxWidth: .infinity)
+                    Text("Después").frame(maxWidth: .infinity)
+                }
+                .font(.subheadline.weight(.semibold))
+                ForEach(0..<max(antes.count, despues.count, 1), id: \.self) { i in
+                    HStack(alignment: .top, spacing: 12) {
+                        celda(i < antes.count ? antes[i] : nil, tipo: .antes).frame(maxWidth: .infinity)
+                        celda(i < despues.count ? despues[i] : nil, tipo: .despues).frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+        } header: {
+            Text("Antes y después")
+        } footer: {
+            Text("Toma la foto de antes al iniciar el tratamiento y la de después al terminar. Quedan una junto a la otra.")
+        }
+
+        ForEach(TipoArchivo.otros) { tipo in
+            let lista = de(tipo).reversed()
             if !lista.isEmpty {
                 Section(tipo.plural) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
-                        ForEach(lista) { a in
+                        ForEach(Array(lista)) { a in
                             Button { abierto = a } label: { MiniaturaArchivo(store: store, archivo: a) }
                                 .buttonStyle(.plain)
                         }
@@ -32,7 +68,51 @@ struct ArchivosSecciones: View {
                 }
             }
         }
-        .fullScreenCover(item: $abierto) { a in VisorArchivo(store: store, archivo: a) }
+    }
+
+    @ViewBuilder private func celda(_ a: ArchivoPaciente?, tipo: TipoArchivo) -> some View {
+        if let a {
+            Button { abierto = a } label: { MiniaturaArchivo(store: store, archivo: a) }.buttonStyle(.plain)
+        } else {
+            Button { agregar.camara(tipo: tipo, store: store) } label: {
+                Color.clear
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay {
+                        VStack(spacing: 6) {
+                            Image(systemName: "camera").font(.title2)
+                            Text("Tomar foto de \(tipo.nombre.lowercased())").font(.caption).multilineTextAlignment(.center)
+                        }
+                        .foregroundStyle(.secondary)
+                        .padding(8)
+                    }
+                    .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.tertiary, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+struct BotonGrande: View {
+    let titulo: String
+    let icono: String
+    var accion: () -> Void
+    var body: some View {
+        Button(action: accion) { EtiquetaBotonGrande(titulo: titulo, icono: icono) }.buttonStyle(.plain)
+    }
+}
+
+struct EtiquetaBotonGrande: View {
+    let titulo: String
+    let icono: String
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: icono).font(.title2).frame(height: 30)
+            Text(titulo).font(.subheadline.weight(.medium))
+        }
+        .foregroundStyle(.tint)
+        .frame(maxWidth: .infinity, minHeight: 84)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
     }
 }
 
@@ -169,9 +249,9 @@ struct SubirArchivoView: View {
     @State private var nota = ""
     @State private var subiendo = false
 
-    init(store: ExpedienteStore, datos: Data, mime: String, ext: String) {
+    init(store: ExpedienteStore, datos: Data, mime: String, ext: String, tipo: TipoArchivo? = nil) {
         self.store = store; self.datos = datos; self.mime = mime; self.ext = ext
-        _tipo = State(initialValue: mime == "application/pdf" ? .documento : .radiografia)
+        _tipo = State(initialValue: tipo ?? (mime == "application/pdf" ? .documento : .foto))
     }
 
     var body: some View {
@@ -186,12 +266,23 @@ struct SubirArchivoView: View {
                               systemImage: "doc.richtext")
                     }
                 }
-                Section {
-                    Picker("Tipo", selection: $tipo) {
-                        ForEach(TipoArchivo.allCases) { Text($0.nombre).tag($0) }
+                Section("¿Qué es?") {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                        ForEach(TipoArchivo.allCases) { t in
+                            Button { tipo = t } label: {
+                                Label(t.nombre, systemImage: t.icono)
+                                    .font(.subheadline)
+                                    .frame(maxWidth: .infinity, minHeight: 40)
+                                    .foregroundStyle(tipo == t ? Color.white : Color.primary)
+                                    .background(tipo == t ? Color.accentColor : Color(.tertiarySystemFill), in: .rect(cornerRadius: 10))
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    .pickerStyle(.segmented)
-                    TextField("Nombre (ej. Panorámica)", text: $nombre)
+                    .padding(.vertical, 4)
+                }
+                Section {
+                    TextField(tipo == .radiografia ? "Nombre (ej. Panorámica)" : "Nombre (opcional)", text: $nombre)
                     DatePicker("Fecha", selection: $fecha, in: ...Date(), displayedComponents: .date)
                     TextField("Nota (opcional)", text: $nota, axis: .vertical)
                 }
@@ -222,41 +313,68 @@ struct SubirArchivoView: View {
     }
 }
 
-/// Botón + de la pestaña Archivos: fototeca o documento.
-struct BotonAgregarArchivo: View {
+/// Qué se va a agregar y desde dónde.
+@MainActor struct AgregarArchivo {
+    var tipo: TipoArchivo?
+    var usandoCamara = false
+    var eligiendoFoto = false
+    var eligiendoArchivo = false
+
+    /// En el simulador (o un iPad sin cámara) se abre la galería.
+    mutating func camara(tipo: TipoArchivo?, store: ExpedienteStore) {
+        self.tipo = tipo ?? Self.sugerido(store)
+        if UIImagePickerController.isSourceTypeAvailable(.camera) { usandoCamara = true } else { eligiendoFoto = true }
+    }
+    mutating func galeria(tipo: TipoArchivo?) { self.tipo = tipo; eligiendoFoto = true }
+
+    /// Si hay una foto de antes sin su después, lo más probable es que sea la de después; si no, la de antes.
+    /// Se puede cambiar antes de subir.
+    static func sugerido(_ store: ExpedienteStore) -> TipoArchivo {
+        let antes = store.archivos.filter { $0.tipo == .antes }.count
+        let despues = store.archivos.filter { $0.tipo == .despues }.count
+        return despues < antes ? .despues : .antes
+    }
+}
+
+/// Cámara, galería, PDF y la hoja para confirmar antes de subir.
+struct PresentadorArchivos: ViewModifier {
     let store: ExpedienteStore
+    @Binding var agregar: AgregarArchivo
     @State private var fotos: PhotosPickerItem?
-    @State private var eligiendoFoto = false
-    @State private var eligiendoArchivo = false
     @State private var pendiente: Pendiente?
     @State private var error: String?
 
-    struct Pendiente: Identifiable { let id = UUID(); let datos: Data; let mime: String; let ext: String }
+    struct Pendiente: Identifiable { let id = UUID(); let datos: Data; let mime: String; let ext: String; let tipo: TipoArchivo? }
 
-    var body: some View {
-        Menu("Agregar archivo", systemImage: "plus") {
-            Button("Foto o radiografía", systemImage: "photo") { eligiendoFoto = true }
-            Button("Documento PDF", systemImage: "doc") { eligiendoArchivo = true }
-        }
-        .photosPicker(isPresented: $eligiendoFoto, selection: $fotos, matching: .images)
-        .fileImporter(isPresented: $eligiendoArchivo, allowedContentTypes: [.pdf, .jpeg, .png]) { r in
-            guard case .success(let url) = r else { return }
-            let acceso = url.startAccessingSecurityScopedResource()
-            defer { if acceso { url.stopAccessingSecurityScopedResource() } }
-            guard let d = try? Data(contentsOf: url) else { error = "No se pudo leer el archivo."; return }
-            preparar(d, esPDF: url.pathExtension.lowercased() == "pdf")
-        }
-        .onChange(of: fotos) { _, item in
-            guard let item else { return }
-            Task {
-                if let d = try? await item.loadTransferable(type: Data.self) { preparar(d, esPDF: false) }
-                fotos = nil
+    func body(content: Content) -> some View {
+        content
+            .fullScreenCover(isPresented: $agregar.usandoCamara) {
+                Camara { img in
+                    agregar.usandoCamara = false
+                    if let img, let d = img.jpegData(compressionQuality: 1) { preparar(d, esPDF: false) }
+                }
+                .ignoresSafeArea()
             }
-        }
-        .sheet(item: $pendiente) { p in SubirArchivoView(store: store, datos: p.datos, mime: p.mime, ext: p.ext) }
-        .alert("Error", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(error ?? "") }
+            .photosPicker(isPresented: $agregar.eligiendoFoto, selection: $fotos, matching: .images)
+            .fileImporter(isPresented: $agregar.eligiendoArchivo, allowedContentTypes: [.pdf, .jpeg, .png]) { r in
+                guard case .success(let url) = r else { return }
+                let acceso = url.startAccessingSecurityScopedResource()
+                defer { if acceso { url.stopAccessingSecurityScopedResource() } }
+                guard let d = try? Data(contentsOf: url) else { error = "No se pudo leer el archivo."; return }
+                agregar.tipo = nil
+                preparar(d, esPDF: url.pathExtension.lowercased() == "pdf")
+            }
+            .onChange(of: fotos) { _, item in
+                guard let item else { return }
+                Task {
+                    if let d = try? await item.loadTransferable(type: Data.self) { preparar(d, esPDF: false) }
+                    fotos = nil
+                }
+            }
+            .sheet(item: $pendiente) { p in SubirArchivoView(store: store, datos: p.datos, mime: p.mime, ext: p.ext, tipo: p.tipo) }
+            .alert("Error", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(error ?? "") }
     }
 
     /// Las imágenes se guardan como JPEG de hasta 3000 px: suficiente para diagnóstico y ligero de subir.
@@ -264,20 +382,40 @@ struct BotonAgregarArchivo: View {
         let limite = 20 * 1024 * 1024
         if esPDF {
             guard d.count <= limite else { error = "El PDF pesa más de 20 MB."; return }
-            pendiente = Pendiente(datos: d, mime: "application/pdf", ext: "pdf")
+            pendiente = Pendiente(datos: d, mime: "application/pdf", ext: "pdf", tipo: .documento)
             return
         }
         guard let img = UIImage(data: d) else { error = "No se pudo leer la imagen."; return }
         let lado = max(img.size.width, img.size.height)
         let escala = lado > 3000 ? 3000 / lado : 1
-        let final = escala < 1
-            ? UIGraphicsImageRenderer(size: CGSize(width: img.size.width * escala, height: img.size.height * escala),
-                                      format: { let f = UIGraphicsImageRendererFormat(); f.scale = 1; return f }())
-                .image { _ in img.draw(in: CGRect(origin: .zero, size: CGSize(width: img.size.width * escala, height: img.size.height * escala))) }
-            : img
+        let tam = CGSize(width: img.size.width * escala, height: img.size.height * escala)
+        let formato = UIGraphicsImageRendererFormat(); formato.scale = 1
+        let final = UIGraphicsImageRenderer(size: tam, format: formato).image { _ in img.draw(in: CGRect(origin: .zero, size: tam)) }
         guard let jpg = final.jpegData(compressionQuality: 0.85), jpg.count <= limite else {
             error = "La imagen es demasiado grande."; return
         }
-        pendiente = Pendiente(datos: jpg, mime: "image/jpeg", ext: "jpg")
+        pendiente = Pendiente(datos: jpg, mime: "image/jpeg", ext: "jpg", tipo: agregar.tipo)
+    }
+}
+
+/// Cámara del sistema.
+struct Camara: UIViewControllerRepresentable {
+    var alTerminar: (UIImage?) -> Void
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let c = UIImagePickerController()
+        c.sourceType = .camera
+        c.delegate = context.coordinator
+        return c
+    }
+    func updateUIViewController(_ c: UIImagePickerController, context: Context) {}
+    func makeCoordinator() -> Coordinador { Coordinador(alTerminar: alTerminar) }
+
+    final class Coordinador: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let alTerminar: (UIImage?) -> Void
+        init(alTerminar: @escaping (UIImage?) -> Void) { self.alTerminar = alTerminar }
+        func imagePickerController(_ p: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            alTerminar(info[.originalImage] as? UIImage)
+        }
+        func imagePickerControllerDidCancel(_ p: UIImagePickerController) { alTerminar(nil) }
     }
 }

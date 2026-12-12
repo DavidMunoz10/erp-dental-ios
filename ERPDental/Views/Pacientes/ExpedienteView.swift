@@ -47,7 +47,6 @@ struct ExpedienteView: View {
                 switch pestana {
                 case 0: Button(store.historia == nil ? "Llenar" : "Editar") { editandoHistoria = true }
                 case 2: Button("Nueva nota", systemImage: "square.and.pencil") { notaAbierta = nuevaNota() }
-                case 3: BotonAgregarArchivo(store: store)
                 default: EmptyView()
                 }
             }
