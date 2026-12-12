@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Historia clínica · Diseño Dental</title>
+<style>
+  :root {
+    --fondo: #f2f2f7; --tarjeta: #fff; --texto: #1c1c1e; --suave: #6e6e73; --linea: #e5e5ea;
+    --acento: #1c1c1e; --rojo: #d70015; --ok: #248a3d; --radio: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--fondo); color: var(--texto);
+    font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 620px; margin: 0 auto; padding: 24px 16px 120px; }
+  header { padding: 8px 4px 20px; }
+  .marca { font-weight: 600; letter-spacing: .02em; font-size: 15px; color: var(--suave); display: flex; align-items: center; gap: 8px; }
+  .marca .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--texto); color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 14px 0 6px; letter-spacing: -.01em; }
+  .intro { color: var(--suave); margin: 0; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave);
+    font-weight: 600; margin: 30px 16px 8px; }
+  .nota { font-size: 13px; color: var(--suave); margin: 8px 16px 0; }
+  .tarjeta { background: var(--tarjeta); border-radius: var(--radio); overflow: hidden; }
+  .campo { padding: 12px 16px; border-bottom: 1px solid var(--linea); }
+  .campo:last-child { border-bottom: 0; }
+  label.titulo, .titulo { display: block; font-size: 14px; color: var(--suave); margin-bottom: 4px; }
+  .req::after { content: " *"; color: var(--rojo); }
+  input[type=text], input[type=email], input[type=tel], input[type=date], textarea, select {
+    width: 100%; border: 0; outline: 0; background: transparent; font: inherit; color: inherit; padding: 2px 0; }
+  textarea { resize: vertical; min-height: 44px; }
+  select { appearance: none; }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 16px;
+    border-bottom: 1px solid var(--linea); }
+  .fila:last-child { border-bottom: 0; }
+  .fila span { flex: 1; }
+  .sino { display: flex; background: var(--fondo); border-radius: 10px; padding: 2px; flex-shrink: 0; }
+  .sino button, .chips button { font: inherit; font-size: 15px; border: 0; background: transparent; color: var(--texto);
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; }
+  .sino button.on { background: var(--tarjeta); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
+  .sino button.on[data-v="true"] { color: var(--rojo); }
+  .telefono { display: flex; align-items: center; gap: 10px; }
+  .telefono select { width: auto; flex-shrink: 0; background: var(--fondo); border-radius: 10px; padding: 6px 10px; font-size: 16px; }
+  .telefono input { flex: 1; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .chips button { background: var(--fondo); }
+  .chips button.on { background: var(--acento); color: #fff; }
+  .falta { box-shadow: inset 3px 0 0 var(--rojo); }
+  .oculto { display: none !important; }
+  .enlace { background: none; border: 0; color: #0a64d8; font: inherit; font-size: 15px; padding: 0; cursor: pointer; }
+  .check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid var(--linea); }
+  .check:last-child { border-bottom: 0; }
+  .check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--acento); flex-shrink: 0; }
+  canvas { display: block; width: 100%; height: 180px; background: #fafafa; border-radius: 12px; touch-action: none; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(242,242,247,.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .barra div { max-width: 620px; margin: 0 auto; }
+  .boton { width: 100%; border: 0; border-radius: 999px; padding: 16px; font: inherit; font-weight: 600;
+    background: var(--acento); color: #fff; cursor: pointer; }
+  .boton:disabled { opacity: .5; }
+  .error { color: var(--rojo); font-size: 14px; text-align: center; margin: 0 0 8px; }
+  .estado { text-align: center; padding: 80px 20px; }
+  .estado .icono { font-size: 54px; }
+  .estado h1 { font-size: 26px; }
+  dialog { border: 0; border-radius: var(--radio); max-width: 560px; width: calc(100% - 32px); padding: 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog p, dialog li { font-size: 15px; color: #3a3a3c; }
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="estado" id="cargando"><p class="intro">Cargando…</p></div>
+</main>
+
+<template id="tpl-form">
+  <header>
+    <div class="marca"><div class="logo">DD</div>Diseño Dental</div>
+    <h1 id="saludo">Tu historia clínica</h1>
+    <p class="intro">Antes de tu consulta necesitamos conocer tu estado de salud. Te toma unos 5 minutos y tus respuestas se guardan en este teléfono mientras las llenas.</p>
+  </header>
+
+  <h2>Tus datos</h2>
+  <div class="tarjeta">
+    <div class="campo"><label class="titulo req" for="nombre_completo">Nombre completo</label>
+      <input type="text" id="nombre_completo" autocomplete="name" data-req></div>
+    <div class="campo"><label class="titulo req" for="fecha_nacimiento">Fecha de nacimiento</label>
+      <input type="date" id="fecha_nacimiento" data-req></div>
+    <div class="campo"><span class="titulo">Sexo</span>
+      <div class="chips" data-opcion="sexo">
+        <button type="button" data-v="femenino">Femenino</button><button type="button" data-v="masculino">Masculino</button><button type="button" data-v="otro">Otro</button>
+      </div></div>
+    <div class="campo"><label class="titulo" for="correo">Correo electrónico</label>
+      <input type="email" id="correo" autocomplete="email" placeholder="opcional"></div>
+    <div class="campo"><span class="titulo">¿Cómo nos conociste?</span>
+      <div class="chips" data-opcion="como_nos_conocio">
+        <button type="button" data-v="recomendacion">Recomendación</button><button type="button" data-v="redes_sociales">Redes sociales</button><button type="button" data-v="google">Google</button><button type="button" data-v="paso_por_la_clinica">Pasé por la clínica</button><button type="button" data-v="otro">Otro</button>
+      </div></div>
+  </div>
+
+  <h2>Contacto de emergencia</h2>
+  <div class="tarjeta">
+    <div class="campo"><label class="titulo" for="contacto_emergencia_nombre">Nombre</label>
+      <input type="text" id="contacto_emergencia_nombre"></div>
+    <div class="campo"><label class="titulo" for="tel_emergencia">Teléfono</label>
+      <div class="telefono">
+        <select id="lada_emergencia" aria-label="Código de país"></select>
+        <input type="tel" id="tel_emergencia" inputmode="numeric" autocomplete="tel-national" placeholder="(477) 123 45 67">
+      </div></div>
+  </div>
+
+  <h2>¿Padece, ha padecido o ha sido tratado de…?</h2>
+  <div class="tarjeta" id="padecimientos">
+    <div class="fila"><span class="titulo" style="margin:0" id="faltan"></span>
+      <button type="button" class="enlace" id="ninguno">Ninguno</button></div>
+  </div>
+  <div class="tarjeta" style="margin-top:12px">
+    <div class="campo"><label class="titulo" for="otros_padecimientos">Otra enfermedad o cirugía importante</label>
+      <textarea id="otros_padecimientos" rows="1" placeholder="opcional"></textarea></div>
+  </div>
+
+  <h2>Tu salud hoy</h2>
+  <div class="tarjeta">
+    <div class="fila" data-sino="tratamiento_medico" data-req><span class="req">¿Recibe tratamiento médico o toma algún medicamento?</span></div>
+    <div class="campo oculto" data-si="tratamiento_medico"><label class="titulo" for="tratamiento_cual">¿Cuál y para qué?</label>
+      <textarea id="tratamiento_cual" rows="1"></textarea></div>
+    <div class="fila" data-sino="alergias" data-req><span class="req">¿Es alérgico a algún medicamento, material o alimento?</span></div>
+    <div class="campo oculto" data-si="alergias"><label class="titulo" for="alergias_cual">¿A qué?</label>
+      <textarea id="alergias_cual" rows="1"></textarea></div>
+    <div class="fila" data-sino="fuma" data-req><span class="req">¿Fuma?</span></div>
+    <div class="fila oculto" data-sino="embarazada" data-mujer><span>¿Está embarazada o podría estarlo?</span></div>
+    <div class="fila oculto" data-sino="lactancia" data-mujer><span>¿Está amamantando?</span></div>
+    <div class="campo"><span class="titulo">En general, su estado de salud es</span>
+      <div class="chips" data-opcion="estado_salud">
+        <button type="button" data-v="bueno">Bueno</button><button type="button" data-v="regular">Regular</button><button type="button" data-v="malo">Malo</button>
+      </div></div>
+    <div class="campo"><span class="titulo">Algún familiar directo padece o padeció</span>
+      <div class="chips" data-multi="familiares">
+        <button type="button" data-v="diabetes">Diabetes</button><button type="button" data-v="hipertension">Hipertensión</button><button type="button" data-v="corazon">Enfermedad del corazón</button><button type="button" data-v="cancer">Cáncer</button>
+      </div></div>
+    <div class="campo"><label class="titulo" for="problemas_dentales">¿Ha tenido algún problema con tratamientos dentales anteriores?</label>
+      <textarea id="problemas_dentales" rows="1" placeholder="Por ejemplo, reacción a la anestesia o sangrado"></textarea></div>
+  </div>
+
+  <h2>Tu consulta</h2>
+  <div class="tarjeta">
+    <div class="campo"><label class="titulo req" for="motivo_consulta">¿Cuál es el motivo de tu consulta?</label>
+      <textarea id="motivo_consulta" rows="2" data-req></textarea></div>
+  </div>
+
+  <h2>Factura</h2>
+  <div class="tarjeta">
+    <label class="check"><input type="checkbox" id="factura"><span>Voy a necesitar factura</span></label>
+    <div class="oculto" id="datos-factura">
+      <div class="campo"><label class="titulo req" for="rfc">RFC</label>
+        <input type="text" id="rfc" autocapitalize="characters" maxlength="13"></div>
+      <div class="campo"><label class="titulo req" for="razon_social">Nombre o razón social (como en tu constancia)</label>
+        <input type="text" id="razon_social"></div>
+      <div class="campo"><label class="titulo req" for="codigo_postal_fiscal">Código postal fiscal</label>
+        <input type="text" id="codigo_postal_fiscal" inputmode="numeric" maxlength="5"></div>
+      <div class="campo"><label class="titulo req" for="regimen_fiscal">Régimen fiscal</label>
+        <select id="regimen_fiscal">
+          <option value="">Elegir…</option>
+          <option value="605">605 · Sueldos y salarios</option>
+          <option value="612">612 · Actividades empresariales y profesionales</option>
+          <option value="626">626 · Régimen Simplificado de Confianza (RESICO)</option>
+          <option value="606">606 · Arrendamiento</option>
+          <option value="616">616 · Sin obligaciones fiscales</option>
+          <option value="601">601 · General de Ley Personas Morales</option>
+          <option value="603">603 · Personas Morales sin fines de lucro</option>
+          <option value="621">621 · Incorporación Fiscal</option>
+          <option value="625">625 · Plataformas tecnológicas</option>
+        </select></div>
+      <div class="campo"><label class="titulo" for="correo_factura">Correo para la factura</label>
+        <input type="email" id="correo_factura" placeholder="si es distinto al tuyo"></div>
+    </div>
+  </div>
+  <p class="nota">Solo pedimos lo que exige el SAT para el CFDI 4.0.</p>
+
+  <h2>Firma</h2>
+  <div class="tarjeta">
+    <div class="campo"><label class="titulo req" for="firmante">Nombre de quien firma (paciente o tutor si es menor)</label>
+      <input type="text" id="firmante" data-req></div>
+    <div class="campo"><span class="titulo req">Firma con el dedo</span>
+      <canvas id="firma"></canvas>
+      <div style="text-align:right;margin-top:6px"><button type="button" class="enlace" id="borrar-firma">Borrar</button></div></div>
+    <label class="check"><input type="checkbox" id="acepta_veracidad"><span>Declaro que la información es verdadera y que no he omitido nada sobre mi salud.</span></label>
+    <label class="check"><input type="checkbox" id="acepta_privacidad"><span>Leí y acepto el <button type="button" class="enlace" id="ver-aviso">aviso de privacidad</button>.</span></label>
+  </div>
+
+  <div class="barra"><div>
+    <p class="error oculto" id="error"></p>
+    <button class="boton" id="enviar" type="button">Enviar</button>
+  </div></div>
+
+  <dialog id="aviso">
+    <h3 style="margin-top:0">Aviso de privacidad simplificado</h3>
+    <p><b>Diseño Dental</b> es responsable del tratamiento de tus datos personales, incluidos tus datos de salud, que se consideran sensibles.</p>
+    <p>Los usamos para integrar y mantener tu expediente clínico como lo pide la NOM-004-SSA3-2012, darte atención dental, agendar y recordarte tus citas, y facturar si lo solicitas.</p>
+    <p>No los compartimos con terceros salvo cuando la ley lo exige o con tu consentimiento. Puedes ejercer tus derechos de acceso, rectificación, cancelación u oposición (ARCO) solicitándolo directamente en la clínica.</p>
+    <p>Al aceptar, nos das tu consentimiento expreso para tratar tus datos de salud con estos fines.</p>
+    <button class="boton" type="button" onclick="this.closest('dialog').close()">Entendido</button>
+  </dialog>
+</template>
+
+<script>
+const FUNCION = "https://baokctujoblyusubysdx.supabase.co/functions/v1/cuestionario";
+const CLAVE = "sb_publishable_pqgBoTJfdGcjqScikOI03g_dIw9WiOY";
+const PADECIMIENTOS = [
+  ["cancer", "Cáncer"], ["anemia", "Anemia"], ["leucemia", "Leucemia"], ["diabetes", "Diabetes"],
+  ["hipertension", "Presión arterial alta"], ["hipotension", "Presión arterial baja"],
+  ["cardiopatia", "Enfermedad del corazón"], ["fiebre_reumatica", "Fiebre reumática"],
+  ["coagulacion", "Sangrado anormal (extracciones o cortaduras)"], ["moretones", "Le salen moretones con facilidad"],
+  ["transfusiones", "Ha requerido transfusiones"], ["epilepsia", "Epilepsia"], ["desmayos", "Mareos, desmayos o convulsiones"],
+  ["hepatitis", "Hepatitis"], ["vih", "VIH / SIDA"], ["renal", "Problemas renales"], ["asma", "Asma"],
+  ["tiroides", "Tiroides"], ["gastritis", "Gastritis o úlceras"], ["artritis", "Artritis o reumatismo"],
+  ["nervios", "Ansiedad, depresión u otra condición nerviosa"],
+];
+// Todos los países con su código de llamada; México por defecto. Los frecuentes van arriba.
+const DATOS_LADAS = "mx:52 us:1 ca:1 gt:502 co:57 ar:54 es:34 cl:56 pe:51 af:93 al:355 de:49 ad:376 ao:244 ai:1 ag:1 sa:966 dz:213 am:374 aw:297 au:61 at:43 az:994 bs:1 bd:880 bb:1 bh:973 be:32 bz:501 bj:229 bm:1 by:375 bo:591 ba:387 bw:267 br:55 bn:673 bg:359 bf:226 bi:257 bt:975 cv:238 kh:855 cm:237 qa:974 td:235 cn:86 cy:357 va:39 km:269 cg:242 cd:243 kp:850 kr:82 ci:225 cr:506 hr:385 cu:53 cw:599 dk:45 dm:1 ec:593 eg:20 sv:503 ae:971 er:291 sk:421 si:386 ee:372 sz:268 et:251 ph:63 fi:358 fj:679 fr:33 ga:241 gm:220 ge:995 gh:233 gi:350 gd:1 gr:30 gl:299 gp:590 gu:1 gg:44 gn:224 gq:240 gw:245 gy:592 gf:594 ht:509 hn:504 hk:852 hu:36 in:91 id:62 iq:964 ir:98 ie:353 im:44 is:354 ky:1 ck:682 fo:298 fk:500 mp:1 mh:692 sb:677 tc:1 vg:1 vi:1 il:972 it:39 jm:1 jp:81 je:44 jo:962 kz:7 ke:254 kg:996 ki:686 xk:383 kw:965 la:856 ls:266 lv:371 lb:961 lr:231 ly:218 li:423 lt:370 lu:352 mo:853 mk:389 mg:261 my:60 mw:265 mv:960 ml:223 mt:356 ma:212 mq:596 mu:230 mr:222 yt:262 fm:691 md:373 mc:377 mn:976 me:382 ms:1 mz:258 mm:95 na:264 nr:674 np:977 ni:505 ne:227 ng:234 nu:683 no:47 nc:687 nz:64 om:968 nl:31 pk:92 pw:680 ps:970 pa:507 pg:675 py:595 pf:689 pl:48 pt:351 pr:1 gb:44 cf:236 cz:420 do:1 re:262 rw:250 ro:40 ru:7 ws:685 as:1 bl:590 kn:1 sm:378 mf:590 sx:1 pm:508 vc:1 sh:290 lc:1 st:239 sn:221 rs:381 sc:248 sl:232 sg:65 sy:963 so:252 lk:94 za:27 sd:249 ss:211 se:46 ch:41 sr:597 th:66 tw:886 tz:255 tj:992 tl:670 tg:228 to:676 tt:1 tn:216 tm:993 tr:90 tv:688 ua:380 ug:256 uy:598 uz:998 vu:678 ve:58 vn:84 wf:681 ye:967 dj:253 zm:260 zw:263 bq:599";
+const FORMATOS = { mx: [3, 3, 2, 2], us: [3, 3, 4], ca: [3, 3, 4], gt: [4, 4], co: [3, 3, 4], ar: [2, 4, 4], es: [3, 3, 3], cl: [1, 4, 4], pe: [3, 3, 3] };
+const FRECUENTES = ["mx", "us", "ca", "gt", "co", "ar", "es", "cl", "pe"];
+const PRINCIPAL = { "1": "us", "7": "ru", "44": "gb", "39": "it", "47": "no", "61": "au", "212": "ma", "262": "re", "290": "sh", "358": "fi", "590": "gp", "599": "cw" };
+const nombrePais = (() => { try { const d = new Intl.DisplayNames(["es-MX"], { type: "region" }); return iso => d.of(iso.toUpperCase()) || iso.toUpperCase(); } catch { return iso => iso.toUpperCase(); } })();
+const bandera = iso => String.fromCodePoint(...[...iso.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
+const LADAS = DATOS_LADAS.split(" ").map(par => { const [iso, codigo] = par.split(":"); return { iso, codigo, nombre: nombrePais(iso) }; });
+const lada = iso => LADAS.find(l => l.iso === iso) || LADAS[0];
+const maximoTel = l => FORMATOS[l.iso] ? FORMATOS[l.iso].reduce((a, b) => a + b, 0) : 15 - l.codigo.length;
+const minimoTel = l => FORMATOS[l.iso] ? maximoTel(l) : 6;
+// Los códigos de país no son prefijo unos de otros: el primero que coincide es el correcto.
+function detectarLada(digitos) {
+  for (let n = 1; n <= 3 && n <= digitos.length; n++) {
+    const c = digitos.slice(0, n), coinciden = LADAS.filter(l => l.codigo === c);
+    if (coinciden.length) return { l: coinciden.find(l => l.iso === PRINCIPAL[c]) || coinciden[0], resto: digitos.slice(n) };
+  }
+  return null;
+}
+function gruposGenericos(n) {
+  if (n <= 4) return [n];
+  if (n === 8) return [4, 4];
+  const g = []; let resto = n;
+  while (resto > 4) { g.push(3); resto -= 3; }
+  if (resto === 1) g[g.length - 1] = 4;
+  else if (resto === 2 && g.length >= 2) { g.splice(-2, 2, 4, 4); }
+  else if (resto > 0) g.push(resto);
+  return g;
+}
+function formatearTel(pais, texto) {
+  const l = lada(pais);
+  const d = texto.replace(/\D/g, "").slice(0, maximoTel(l));
+  const f = FORMATOS[pais] || gruposGenericos(d.length);
+  const partes = []; let i = 0;
+  for (const n of f) { if (i >= d.length) break; partes.push(d.slice(i, i + n)); i += n; }
+  // México, EE. UU. y Canadá: (477) 123 45 67 / (212) 555-1234. La lada entre paréntesis solo cuando ya hay más dígitos.
+  if (["mx", "us", "ca"].includes(pais) && partes.length > 1) {
+    const [area, ...resto] = partes;
+    return `(${area}) ` + (pais === "mx" ? resto.join(" ") : resto.join("-"));
+  }
+  return partes.join(" ");
+}
+function armarTelefono() {
+  const sel = document.getElementById("lada_emergencia"), inp = document.getElementById("tel_emergencia");
+  const opcion = l => `<option value="${l.iso}">${bandera(l.iso)} ${l.prefijo || "+" + l.codigo} ${l.nombre}</option>`;
+  const ordenadas = [...LADAS].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  sel.innerHTML = `<optgroup label="Frecuentes">${FRECUENTES.map(i => opcion(lada(i))).join("")}</optgroup>`
+    + `<optgroup label="Todos los países">${ordenadas.map(opcion).join("")}</optgroup>`;
+  // Cerrado, el selector solo muestra bandera y código.
+  const corto = () => { for (const o of sel.options) { const l = lada(o.value); o.textContent = o.selected ? `${bandera(l.iso)} +${l.codigo}` : `${bandera(l.iso)} +${l.codigo} ${l.nombre}`; } };
+  sel.value = r.lada_emergencia || "mx";
+  const componer = () => {
+    let texto = inp.value;
+    if (texto.trim().startsWith("+")) {
+      // Escribieron o pegaron el número con código de país: detectamos el país.
+      const d = detectarLada(texto.replace(/\D/g, ""));
+      if (!d) return;
+      if (lada(sel.value).codigo !== d.l.codigo) sel.value = d.l.iso;
+      texto = d.resto;
+    }
+    inp.value = formatearTel(sel.value, texto);
+    corto();
+    r.lada_emergencia = sel.value; r.tel_emergencia = inp.value;
+    r.contacto_emergencia_telefono = inp.value ? `+${lada(sel.value).codigo} ${inp.value}` : undefined;
+    guardar();
+  };
+  inp.addEventListener("input", componer);
+  sel.addEventListener("change", componer);
+  sel.addEventListener("focus", () => { for (const o of sel.options) { const l = lada(o.value); o.textContent = `${bandera(l.iso)} +${l.codigo} ${l.nombre}`; } });
+  sel.addEventListener("blur", corto);
+  if (r.tel_emergencia) inp.value = r.tel_emergencia;
+  corto();
+}
+const token = new URLSearchParams(location.search).get("t") || "";
+const app = document.getElementById("app");
+const GUARDADO = "dd-cuestionario-" + token.slice(0, 12);
+let r = { padecimientos: {}, familiares: [] };
+
+function estado(icono, titulo, texto) {
+  app.innerHTML = `<div class="estado"><div class="icono">${icono}</div><h1>${titulo}</h1><p class="intro">${texto}</p></div>`;
+}
+
+async function iniciar() {
+  if (!token) return estado("🔗", "Link incompleto", "Pide a la clínica que te mande el link de nuevo.");
+  let d;
+  try {
+    const res = await fetch(`${FUNCION}?t=${encodeURIComponent(token)}`, { headers: { apikey: CLAVE } });
+    d = await res.json();
+  } catch { return estado("📶", "Sin conexión", "Revisa tu internet y vuelve a abrir el link."); }
+  if (d.estado === "enviado") return estado("✅", "Ya recibimos tu historia clínica", "Gracias. Nos vemos en tu cita.");
+  if (d.estado === "caducado") return estado("⏳", "Este link ya caducó", "Pide a la clínica que te mande uno nuevo.");
+  if (d.estado !== "abierto") return estado("🔗", "Link no válido", "Pide a la clínica que te mande el link de nuevo.");
+  app.innerHTML = document.getElementById("tpl-form").innerHTML;
+  if (d.nombre) document.getElementById("saludo").textContent = `Hola, ${d.nombre.split(" ")[0]}`;
+  try { r = { ...r, ...JSON.parse(localStorage.getItem(GUARDADO) || "{}") }; } catch {}
+  armar();
+}
+
+function guardar() { document.getElementById("error")?.classList.add("oculto"); try { localStorage.setItem(GUARDADO, JSON.stringify(r)); } catch {} }
+
+function sino(el, clave, obj) {
+  const caja = document.createElement("div");
+  caja.className = "sino";
+  caja.innerHTML = `<button type="button" data-v="true">Sí</button><button type="button" data-v="false">No</button>`;
+  const pintar = () => caja.querySelectorAll("button").forEach(b => b.classList.toggle("on", String(obj[clave]) === b.dataset.v));
+  caja.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    obj[clave] = b.dataset.v === "true"; pintar(); el.classList.remove("falta"); actualizar(); guardar();
+  });
+  el.appendChild(caja); pintar();
+  el._pintar = pintar;
+}
+
+function armar() {
+  const lista = document.getElementById("padecimientos");
+  for (const [k, nombre] of PADECIMIENTOS) {
+    const fila = document.createElement("div");
+    fila.className = "fila"; fila.dataset.pad = k;
+    fila.innerHTML = `<span>${nombre}</span>`;
+    sino(fila, k, r.padecimientos);
+    lista.appendChild(fila);
+  }
+  document.getElementById("ninguno").onclick = () => {
+    for (const [k] of PADECIMIENTOS) r.padecimientos[k] = false;
+    lista.querySelectorAll("[data-pad]").forEach(f => { f._pintar(); f.classList.remove("falta"); });
+    actualizar(); guardar();
+  };
+  document.querySelectorAll("[data-sino]").forEach(f => sino(f, f.dataset.sino, r));
+  document.querySelectorAll("[data-opcion]").forEach(g => {
+    const k = g.dataset.opcion;
+    const pintar = () => g.querySelectorAll("button").forEach(b => b.classList.toggle("on", r[k] === b.dataset.v));
+    g.onclick = e => { const b = e.target.closest("button"); if (!b) return; r[k] = r[k] === b.dataset.v ? undefined : b.dataset.v; pintar(); actualizar(); guardar(); };
+    pintar();
+  });
+  document.querySelectorAll("[data-multi]").forEach(g => {
+    const k = g.dataset.multi;
+    const pintar = () => g.querySelectorAll("button").forEach(b => b.classList.toggle("on", r[k].includes(b.dataset.v)));
+    g.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      const v = b.dataset.v; r[k] = r[k].includes(v) ? r[k].filter(x => x !== v) : [...r[k], v]; pintar(); guardar(); };
+    pintar();
+  });
+  document.querySelectorAll("input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select").forEach(i => {
+    if (r[i.id] !== undefined) i.value = r[i.id];
+    i.addEventListener("input", () => {
+      if (i.id === "rfc") i.value = i.value.toUpperCase();
+      r[i.id] = i.value; i.closest(".campo")?.classList.remove("falta"); guardar();
+    });
+  });
+  document.querySelectorAll("input[type=checkbox]").forEach(i => {
+    i.checked = !!r[i.id];
+    i.addEventListener("change", () => { r[i.id] = i.checked; i.closest(".check").classList.remove("falta"); actualizar(); guardar(); });
+  });
+  document.getElementById("ver-aviso").onclick = e => { e.preventDefault(); document.getElementById("aviso").showModal(); };
+  armarTelefono();
+  firma();
+  document.getElementById("enviar").onclick = enviar;
+  actualizar();
+}
+
+function actualizar() {
+  const faltan = PADECIMIENTOS.filter(([k]) => typeof r.padecimientos[k] !== "boolean").length;
+  document.getElementById("faltan").textContent = faltan ? `Faltan ${faltan} por contestar` : "Listo";
+  document.querySelectorAll("[data-si]").forEach(c => c.classList.toggle("oculto", r[c.dataset.si] !== true));
+  document.querySelectorAll("[data-mujer]").forEach(c => c.classList.toggle("oculto", r.sexo !== "femenino"));
+  document.getElementById("datos-factura").classList.toggle("oculto", !r.factura);
+}
+
+let trazos = false;
+function firma() {
+  const c = document.getElementById("firma");
+  const ctx = c.getContext("2d");
+  const ajustar = () => {
+    const z = window.devicePixelRatio || 1, rect = c.getBoundingClientRect();
+    c.width = rect.width * z; c.height = rect.height * z;
+    ctx.scale(z, z); ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#1c1c1e";
+    trazos = false;
+  };
+  ajustar();
+  let dibujando = false;
+  const punto = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  c.addEventListener("pointerdown", e => { dibujando = true; c.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...punto(e)); });
+  c.addEventListener("pointermove", e => { if (!dibujando) return; ctx.lineTo(...punto(e)); ctx.stroke(); trazos = true; c.closest(".campo").classList.remove("falta"); });
+  c.addEventListener("pointerup", () => dibujando = false);
+  c.addEventListener("pointercancel", () => dibujando = false);
+  document.getElementById("borrar-firma").onclick = () => { ctx.clearRect(0, 0, c.width, c.height); trazos = false; };
+}
+
+function revisar() {
+  const faltas = [];
+  document.querySelectorAll("[data-req]").forEach(el => {
+    if (el.classList.contains("fila")) { if (typeof r[el.dataset.sino] !== "boolean") faltas.push(el); }
+    else if (!el.value.trim()) faltas.push(el.closest(".campo"));
+  });
+  document.querySelectorAll("[data-pad]").forEach(f => { if (typeof r.padecimientos[f.dataset.pad] !== "boolean") faltas.push(f); });
+  if (r.factura) {
+    const rfc = document.getElementById("rfc");
+    if (!/^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$/.test(rfc.value.trim())) faltas.push(rfc.closest(".campo"));
+    ["razon_social", "regimen_fiscal"].forEach(id => { const i = document.getElementById(id); if (!i.value.trim()) faltas.push(i.closest(".campo")); });
+    const cp = document.getElementById("codigo_postal_fiscal");
+    if (!/^[0-9]{5}$/.test(cp.value)) faltas.push(cp.closest(".campo"));
+  }
+  const tel = document.getElementById("tel_emergencia");
+  const pais = lada(document.getElementById("lada_emergencia").value);
+  const digitosTel = tel.value.replace(/\D/g, "").length;
+  if (digitosTel && (digitosTel < minimoTel(pais) || digitosTel > maximoTel(pais))) faltas.push(tel.closest(".campo"));
+  if (!trazos) faltas.push(document.getElementById("firma").closest(".campo"));
+  ["acepta_veracidad", "acepta_privacidad"].forEach(id => { if (!r[id]) faltas.push(document.getElementById(id).closest(".check")); });
+  faltas.forEach(f => f.classList.add("falta"));
+  return faltas;
+}
+
+async function enviar() {
+  const err = document.getElementById("error");
+  const faltas = revisar();
+  if (faltas.length) {
+    err.textContent = "Faltan algunas respuestas (marcadas en rojo).";
+    err.classList.remove("oculto");
+    faltas[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  err.classList.add("oculto");
+  const boton = document.getElementById("enviar");
+  boton.disabled = true; boton.textContent = "Enviando…";
+  const respuestas = { ...r };
+  delete respuestas.lada_emergencia; delete respuestas.tel_emergencia;
+  if (!r.factura) ["rfc", "razon_social", "codigo_postal_fiscal", "regimen_fiscal", "correo_factura"].forEach(k => delete respuestas[k]);
+  if (r.sexo !== "femenino") { delete respuestas.embarazada; delete respuestas.lactancia; }
+  try {
+    const res = await fetch(FUNCION, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CLAVE },
+      body: JSON.stringify({ t: token, respuestas, firma: document.getElementById("firma").toDataURL("image/png") }),
+    });
+    const d = await res.json();
+    if (d.estado === "recibido" || d.estado === "enviado") {
+      localStorage.removeItem(GUARDADO);
+      return estado("✅", "¡Listo, gracias!", "Recibimos tu historia clínica. Tu doctor la revisará antes de tu consulta.");
+    }
+    if (d.estado === "caducado") return estado("⏳", "Este link ya caducó", "Pide a la clínica que te mande uno nuevo.");
+    throw new Error(d.error || "No se pudo enviar.");
+  } catch (e) {
+    err.textContent = e.message || "No se pudo enviar. Revisa tu internet e intenta de nuevo.";
+    err.classList.remove("oculto");
+    boton.disabled = false; boton.textContent = "Enviar";
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>

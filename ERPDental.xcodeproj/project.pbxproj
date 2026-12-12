@@ -1,0 +1,553 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06B517A3E52285D6484D0A6F /* ERPDentalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A627912FA8D6B96F3EF526 /* ERPDentalApp.swift */; };
+		0F716B72B46FF41693100648 /* ExpedienteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8318BE50A52A8812A93631A1 /* ExpedienteStore.swift */; };
+		0F7C70A7EDABF9FF58E67241 /* ModoDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC014CABE6D90BDD1E878101 /* ModoDemo.swift */; };
+		1127315EB32B03737AAF985C /* GridTiempoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6054659F0E64EB253655735A /* GridTiempoView.swift */; };
+		13CE808583F19811506AC763 /* PacientesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31FD4CA622CDD542BED97F1 /* PacientesView.swift */; };
+		1404EA3023C4EA14842EB067 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F3ADCCB06460F547240D10D7 /* Assets.xcassets */; };
+		1E47F552E68501A4B9A5C51C /* GestoMantener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 771A8AE31C043913A2463AD9 /* GestoMantener.swift */; };
+		2B428EB941D755E108145621 /* Modelos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */; };
+		315F080295C95750E58F822A /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCEC6D71E6E9D467F92ED651 /* AgendaView.swift */; };
+		31FBD314DF5B4919F346E070 /* SesionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF9FBC1B74672143C7A3438 /* SesionStore.swift */; };
+		3349890E8A0DD561E25423E2 /* Modulo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F79D6B3B5E363F40CFA3F1 /* Modulo.swift */; };
+		360F56E0DAFBA3CD026DDF4E /* CuestionarioEnlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */; };
+		59DCD63554F988ECE5970CE3 /* ProgramacionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */; };
+		59E306D3598C997074EC43FC /* AdministracionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776BEF0CFEB3DD2EA3340CFE /* AdministracionView.swift */; };
+		5FDD46CEF939EFC152ECA3F9 /* Extensiones.swift in Sources */ = {isa = PBXBuildFile; fileRef = B81201A50F22B69A563F3BE2 /* Extensiones.swift */; };
+		6CE20A3FF88D564103FECE4B /* NotaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D7C9DB3F854283D4DF7204 /* NotaView.swift */; };
+		7950C2B9C02A9130B1070230 /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976F571D6A5901E130BFD94D /* SupabaseConfig.swift */; };
+		79EDF685709417CF5496E5AE /* FichaPacienteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C40412858903F9C6D14340D /* FichaPacienteView.swift */; };
+		7EB249DCE166D22DF0D29EF4 /* RevisionCuestionarioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90DE30B925E4746D2F56DA5 /* RevisionCuestionarioView.swift */; };
+		816837E51EA483FF03FB6904 /* MesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66671DB80E0FA31662F2CC8F /* MesView.swift */; };
+		88149A4E4DCD0FA4AC3507B5 /* Telefono.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA4EE5E7BD8A3F874711527 /* Telefono.swift */; };
+		8DF9C1324749D8161610256F /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 1F7B998AD6FF1AF3CB268E0C /* Supabase */; };
+		B81B7A7BC715389C1F72E37A /* PacienteFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */; };
+		D6237A6353026891A0E63BE9 /* AgendaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93947F670825C2FC4001E44E /* AgendaStore.swift */; };
+		D72ED1D9CAC492609B09A32A /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6789A68527FB1A190EF1ABDB /* LoginView.swift */; };
+		DA42E5153F41A9BD29C7F008 /* CitaFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78D7FE6EC33DA33B2738991 /* CitaFormView.swift */; };
+		DE2F2B7D72E83C9A7026B611 /* MainShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47AEF5C17BADFD85C50E3E32 /* MainShellView.swift */; };
+		EEACAEB745C7437FF7ED5106 /* Expediente.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1BE43689ED52A014007F27F /* Expediente.swift */; };
+		F11D1D5DF378AE16014196C8 /* HistoriaFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1AF532AD186E9D855886DB /* HistoriaFormView.swift */; };
+		F3D2F30541DE9D351E84F479 /* ExpedienteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC6A34EB720C7F99C810B85 /* ExpedienteView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1C40412858903F9C6D14340D /* FichaPacienteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FichaPacienteView.swift; sourceTree = "<group>"; };
+		36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramacionView.swift; sourceTree = "<group>"; };
+		380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Modelos.swift; sourceTree = "<group>"; };
+		47AEF5C17BADFD85C50E3E32 /* MainShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainShellView.swift; sourceTree = "<group>"; };
+		50D7C9DB3F854283D4DF7204 /* NotaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotaView.swift; sourceTree = "<group>"; };
+		5FA4EE5E7BD8A3F874711527 /* Telefono.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Telefono.swift; sourceTree = "<group>"; };
+		6054659F0E64EB253655735A /* GridTiempoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridTiempoView.swift; sourceTree = "<group>"; };
+		60F79D6B3B5E363F40CFA3F1 /* Modulo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Modulo.swift; sourceTree = "<group>"; };
+		66671DB80E0FA31662F2CC8F /* MesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MesView.swift; sourceTree = "<group>"; };
+		6789A68527FB1A190EF1ABDB /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		6BC6A34EB720C7F99C810B85 /* ExpedienteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpedienteView.swift; sourceTree = "<group>"; };
+		6E1AF532AD186E9D855886DB /* HistoriaFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoriaFormView.swift; sourceTree = "<group>"; };
+		771A8AE31C043913A2463AD9 /* GestoMantener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestoMantener.swift; sourceTree = "<group>"; };
+		776BEF0CFEB3DD2EA3340CFE /* AdministracionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdministracionView.swift; sourceTree = "<group>"; };
+		8318BE50A52A8812A93631A1 /* ExpedienteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpedienteStore.swift; sourceTree = "<group>"; };
+		93947F670825C2FC4001E44E /* AgendaStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaStore.swift; sourceTree = "<group>"; };
+		976F571D6A5901E130BFD94D /* SupabaseConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseConfig.swift; sourceTree = "<group>"; };
+		A78D7FE6EC33DA33B2738991 /* CitaFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitaFormView.swift; sourceTree = "<group>"; };
+		A90DE30B925E4746D2F56DA5 /* RevisionCuestionarioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevisionCuestionarioView.swift; sourceTree = "<group>"; };
+		AC014CABE6D90BDD1E878101 /* ModoDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModoDemo.swift; sourceTree = "<group>"; };
+		B31FD4CA622CDD542BED97F1 /* PacientesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacientesView.swift; sourceTree = "<group>"; };
+		B81201A50F22B69A563F3BE2 /* Extensiones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensiones.swift; sourceTree = "<group>"; };
+		B85F1DD8814E0FAC13234974 /* ERPDental.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ERPDental.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BAF9FBC1B74672143C7A3438 /* SesionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SesionStore.swift; sourceTree = "<group>"; };
+		BCEC6D71E6E9D467F92ED651 /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaView.swift; sourceTree = "<group>"; };
+		C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuestionarioEnlace.swift; sourceTree = "<group>"; };
+		D1BE43689ED52A014007F27F /* Expediente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expediente.swift; sourceTree = "<group>"; };
+		D6A627912FA8D6B96F3EF526 /* ERPDentalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ERPDentalApp.swift; sourceTree = "<group>"; };
+		F3ADCCB06460F547240D10D7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacienteFormView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		32224B50C3B8B1113920D767 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8DF9C1324749D8161610256F /* Supabase in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		01B93B743CEDF258D8AF6120 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				93947F670825C2FC4001E44E /* AgendaStore.swift */,
+				C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */,
+				8318BE50A52A8812A93631A1 /* ExpedienteStore.swift */,
+				AC014CABE6D90BDD1E878101 /* ModoDemo.swift */,
+				BAF9FBC1B74672143C7A3438 /* SesionStore.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		08EE19FE435B942AFE1D4BA2 = {
+			isa = PBXGroup;
+			children = (
+				E78633867D748CF30B6B720E /* ERPDental */,
+				190FDF73C2B97739A7DCB75E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		099BFDAD44867A598F6D8FC1 /* Login */ = {
+			isa = PBXGroup;
+			children = (
+				6789A68527FB1A190EF1ABDB /* LoginView.swift */,
+			);
+			path = Login;
+			sourceTree = "<group>";
+		};
+		190FDF73C2B97739A7DCB75E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B85F1DD8814E0FAC13234974 /* ERPDental.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3E2FE340B96622580F7A7AD0 /* Agenda */ = {
+			isa = PBXGroup;
+			children = (
+				BCEC6D71E6E9D467F92ED651 /* AgendaView.swift */,
+				A78D7FE6EC33DA33B2738991 /* CitaFormView.swift */,
+				6054659F0E64EB253655735A /* GridTiempoView.swift */,
+				66671DB80E0FA31662F2CC8F /* MesView.swift */,
+				36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */,
+			);
+			path = Agenda;
+			sourceTree = "<group>";
+		};
+		4EDF3A74330538EF5D929FD4 /* Shell */ = {
+			isa = PBXGroup;
+			children = (
+				47AEF5C17BADFD85C50E3E32 /* MainShellView.swift */,
+				60F79D6B3B5E363F40CFA3F1 /* Modulo.swift */,
+			);
+			path = Shell;
+			sourceTree = "<group>";
+		};
+		5B60C0536B85D56035653528 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				976F571D6A5901E130BFD94D /* SupabaseConfig.swift */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		8191C7532DF191F41F8B00A1 /* Pacientes */ = {
+			isa = PBXGroup;
+			children = (
+				6BC6A34EB720C7F99C810B85 /* ExpedienteView.swift */,
+				1C40412858903F9C6D14340D /* FichaPacienteView.swift */,
+				6E1AF532AD186E9D855886DB /* HistoriaFormView.swift */,
+				50D7C9DB3F854283D4DF7204 /* NotaView.swift */,
+				FD6A6FE62F04B719F1A91DD7 /* PacienteFormView.swift */,
+				B31FD4CA622CDD542BED97F1 /* PacientesView.swift */,
+				A90DE30B925E4746D2F56DA5 /* RevisionCuestionarioView.swift */,
+			);
+			path = Pacientes;
+			sourceTree = "<group>";
+		};
+		B198B095F84C8549EB9586EF /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D1BE43689ED52A014007F27F /* Expediente.swift */,
+				380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C09D2AD96D65CA9704EE27B0 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				DA44D1CDDB899777AD111787 /* Admin */,
+				3E2FE340B96622580F7A7AD0 /* Agenda */,
+				099BFDAD44867A598F6D8FC1 /* Login */,
+				8191C7532DF191F41F8B00A1 /* Pacientes */,
+				4EDF3A74330538EF5D929FD4 /* Shell */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		C207E0ED530C0C5B0492E70A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D6A627912FA8D6B96F3EF526 /* ERPDentalApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C3948014F47B7ACED9ED111A /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				B81201A50F22B69A563F3BE2 /* Extensiones.swift */,
+				771A8AE31C043913A2463AD9 /* GestoMantener.swift */,
+				5FA4EE5E7BD8A3F874711527 /* Telefono.swift */,
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		DA44D1CDDB899777AD111787 /* Admin */ = {
+			isa = PBXGroup;
+			children = (
+				776BEF0CFEB3DD2EA3340CFE /* AdministracionView.swift */,
+			);
+			path = Admin;
+			sourceTree = "<group>";
+		};
+		E78633867D748CF30B6B720E /* ERPDental */ = {
+			isa = PBXGroup;
+			children = (
+				F3ADCCB06460F547240D10D7 /* Assets.xcassets */,
+				C207E0ED530C0C5B0492E70A /* App */,
+				5B60C0536B85D56035653528 /* Config */,
+				B198B095F84C8549EB9586EF /* Models */,
+				01B93B743CEDF258D8AF6120 /* Services */,
+				C3948014F47B7ACED9ED111A /* Utils */,
+				C09D2AD96D65CA9704EE27B0 /* Views */,
+			);
+			path = ERPDental;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		DADA8376FAB39FFBD44A06ED /* ERPDental */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 436A0337AC5D35E15422F5B2 /* Build configuration list for PBXNativeTarget "ERPDental" */;
+			buildPhases = (
+				3F478370A6B73F2A5E843FA6 /* Sources */,
+				57B4D7B07F2538A1249A7E7D /* Resources */,
+				32224B50C3B8B1113920D767 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ERPDental;
+			packageProductDependencies = (
+				1F7B998AD6FF1AF3CB268E0C /* Supabase */,
+			);
+			productName = ERPDental;
+			productReference = B85F1DD8814E0FAC13234974 /* ERPDental.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		17B207E7B2794C1F47BE3966 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					DADA8376FAB39FFBD44A06ED = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2B1313031A7379F2F0B144C4 /* Build configuration list for PBXProject "ERPDental" */;
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				es,
+			);
+			mainGroup = 08EE19FE435B942AFE1D4BA2;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0C30AF1A5DDAEB5646FC1C53 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 190FDF73C2B97739A7DCB75E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DADA8376FAB39FFBD44A06ED /* ERPDental */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		57B4D7B07F2538A1249A7E7D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1404EA3023C4EA14842EB067 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3F478370A6B73F2A5E843FA6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				59E306D3598C997074EC43FC /* AdministracionView.swift in Sources */,
+				D6237A6353026891A0E63BE9 /* AgendaStore.swift in Sources */,
+				315F080295C95750E58F822A /* AgendaView.swift in Sources */,
+				DA42E5153F41A9BD29C7F008 /* CitaFormView.swift in Sources */,
+				360F56E0DAFBA3CD026DDF4E /* CuestionarioEnlace.swift in Sources */,
+				06B517A3E52285D6484D0A6F /* ERPDentalApp.swift in Sources */,
+				EEACAEB745C7437FF7ED5106 /* Expediente.swift in Sources */,
+				0F716B72B46FF41693100648 /* ExpedienteStore.swift in Sources */,
+				F3D2F30541DE9D351E84F479 /* ExpedienteView.swift in Sources */,
+				5FDD46CEF939EFC152ECA3F9 /* Extensiones.swift in Sources */,
+				79EDF685709417CF5496E5AE /* FichaPacienteView.swift in Sources */,
+				1E47F552E68501A4B9A5C51C /* GestoMantener.swift in Sources */,
+				1127315EB32B03737AAF985C /* GridTiempoView.swift in Sources */,
+				F11D1D5DF378AE16014196C8 /* HistoriaFormView.swift in Sources */,
+				D72ED1D9CAC492609B09A32A /* LoginView.swift in Sources */,
+				DE2F2B7D72E83C9A7026B611 /* MainShellView.swift in Sources */,
+				816837E51EA483FF03FB6904 /* MesView.swift in Sources */,
+				2B428EB941D755E108145621 /* Modelos.swift in Sources */,
+				0F7C70A7EDABF9FF58E67241 /* ModoDemo.swift in Sources */,
+				3349890E8A0DD561E25423E2 /* Modulo.swift in Sources */,
+				6CE20A3FF88D564103FECE4B /* NotaView.swift in Sources */,
+				B81B7A7BC715389C1F72E37A /* PacienteFormView.swift in Sources */,
+				13CE808583F19811506AC763 /* PacientesView.swift in Sources */,
+				59DCD63554F988ECE5970CE3 /* ProgramacionView.swift in Sources */,
+				7EB249DCE166D22DF0D29EF4 /* RevisionCuestionarioView.swift in Sources */,
+				31FBD314DF5B4919F346E070 /* SesionStore.swift in Sources */,
+				7950C2B9C02A9130B1070230 /* SupabaseConfig.swift in Sources */,
+				88149A4E4DCD0FA4AC3507B5 /* Telefono.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		40EAB5DB41733E58CC597E5B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = es;
+				INFOPLIST_KEY_CFBundleDisplayName = "Diseño Dental";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = mx.disenodental.erp;
+				PRODUCT_NAME = "Diseño Dental";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		511B282CF7AFCFCE0ED6E12C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		5C7CEBE285E15D38172B9608 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDevelopmentRegion = es;
+				INFOPLIST_KEY_CFBundleDisplayName = "Diseño Dental";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = mx.disenodental.erp;
+				PRODUCT_NAME = "Diseño Dental";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6DEDAD2C95E3C8A5490CAC43 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2B1313031A7379F2F0B144C4 /* Build configuration list for PBXProject "ERPDental" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				511B282CF7AFCFCE0ED6E12C /* Debug */,
+				6DEDAD2C95E3C8A5490CAC43 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		436A0337AC5D35E15422F5B2 /* Build configuration list for PBXNativeTarget "ERPDental" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C7CEBE285E15D38172B9608 /* Debug */,
+				40EAB5DB41733E58CC597E5B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		0C30AF1A5DDAEB5646FC1C53 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1F7B998AD6FF1AF3CB268E0C /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0C30AF1A5DDAEB5646FC1C53 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 17B207E7B2794C1F47BE3966 /* Project object */;
+}
