@@ -11,8 +11,35 @@ struct AdministracionView: View {
     @State private var cambiandoPin: Perfil?
     @State private var error: String?
 
+    @State private var direccion = ""
+    @State private var telefonoClinica = ""
+    @State private var ubicacion = ""
+    @State private var guardandoClinica = false
+
+    private var clinicaCambio: Bool {
+        let c = sesion.clinica
+        return direccion != (c?.direccion ?? "") || telefonoClinica != (c?.telefono ?? "") || ubicacion != (c?.ubicacionUrl ?? "")
+    }
+
     var body: some View {
         List {
+            Section {
+                TextField("Dirección (ej. Av. Juárez 123, Col. Centro)", text: $direccion, axis: .vertical)
+                TextField("Teléfono de la clínica", text: $telefonoClinica).keyboardType(.phonePad)
+                TextField("Link de Google Maps (https://…)", text: $ubicacion)
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                if clinicaCambio {
+                    Button(guardandoClinica ? "Guardando…" : "Guardar datos de la clínica", systemImage: "checkmark") {
+                        Task { await guardarClinica() }
+                    }
+                    .disabled(guardandoClinica || !(ubicacion.isEmpty || ubicacion.hasPrefix("https://")))
+                }
+            } header: {
+                Text(sesion.clinica?.nombre ?? "Clínica")
+            } footer: {
+                Text("Van en los recordatorios de cita que se mandan por WhatsApp.")
+            }
+
             Section {
                 ForEach(doctores) { d in
                     Button { editandoDoctor = d } label: {
@@ -63,7 +90,12 @@ struct AdministracionView: View {
             }
         }
         .navigationTitle("Administración")
-        .task { await cargar() }
+        .task {
+            direccion = sesion.clinica?.direccion ?? ""
+            telefonoClinica = sesion.clinica?.telefono ?? ""
+            ubicacion = sesion.clinica?.ubicacionUrl ?? ""
+            await cargar()
+        }
         .refreshable { await cargar() }
         .sheet(item: $editandoDoctor) { d in
             DoctorFormView(doctor: d, nuevo: !doctores.contains { $0.id == d.id }) { await cargar() }
@@ -75,6 +107,25 @@ struct AdministracionView: View {
         .alert("Error", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(error ?? "") }
+    }
+
+    private func guardarClinica() async {
+        guard var c = sesion.clinica else { return }
+        guardandoClinica = true
+        defer { guardandoClinica = false }
+        func limpio(_ s: String) -> String? { let t = s.trimmingCharacters(in: .whitespacesAndNewlines); return t.isEmpty ? nil : t }
+        c.direccion = limpio(direccion); c.telefono = limpio(telefonoClinica); c.ubicacionUrl = limpio(ubicacion)
+        #if DEBUG
+        if ModoDemo.activo { sesion.clinica = c; return }
+        #endif
+        struct Cambio: Encodable { let direccion: String?; let telefono: String?; let ubicacion_url: String? }
+        do {
+            try await supabase.from("clinicas").update(Cambio(direccion: c.direccion, telefono: c.telefono, ubicacion_url: c.ubicacionUrl))
+                .eq("id", value: c.id).execute()
+            sesion.clinica = c
+        } catch {
+            self.error = "No se pudo guardar: \(error.localizedDescription)"
+        }
     }
 
     private func cargar() async {

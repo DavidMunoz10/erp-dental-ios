@@ -24,6 +24,7 @@
 		31FBD314DF5B4919F346E070 /* SesionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF9FBC1B74672143C7A3438 /* SesionStore.swift */; };
 		3349890E8A0DD561E25423E2 /* Modulo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F79D6B3B5E363F40CFA3F1 /* Modulo.swift */; };
 		360F56E0DAFBA3CD026DDF4E /* CuestionarioEnlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03DA85035AB8EA10DC3974C /* CuestionarioEnlace.swift */; };
+		5286467926CF6512321893A8 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02BE5E7FAD6635204BE2F870 /* DashboardView.swift */; };
 		59DCD63554F988ECE5970CE3 /* ProgramacionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */; };
 		59E306D3598C997074EC43FC /* AdministracionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776BEF0CFEB3DD2EA3340CFE /* AdministracionView.swift */; };
 		5C8104585941C316648752EE /* PresupuestoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E404F03911E3C6D3B8C762A0 /* PresupuestoView.swift */; };
@@ -55,6 +56,7 @@
 
 /* Begin PBXFileReference section */
 		020B760FA30B060E9B23C907 /* PlanPagosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanPagosView.swift; sourceTree = "<group>"; };
+		02BE5E7FAD6635204BE2F870 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		0D7146D20414A15D3C7000F4 /* ArchivosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchivosView.swift; sourceTree = "<group>"; };
 		1C40412858903F9C6D14340D /* FichaPacienteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FichaPacienteView.swift; sourceTree = "<group>"; };
 		36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramacionView.swift; sourceTree = "<group>"; };
@@ -234,6 +236,7 @@
 				DA44D1CDDB899777AD111787 /* Admin */,
 				3E2FE340B96622580F7A7AD0 /* Agenda */,
 				130772D3F691A1D5C9BDD1C2 /* Cobros */,
+				D935BDB53FD5EA87AFA1CCE3 /* Dashboard */,
 				099BFDAD44867A598F6D8FC1 /* Login */,
 				8191C7532DF191F41F8B00A1 /* Pacientes */,
 				393F8AA26E2772D34FCEBD43 /* Precios */,
@@ -258,6 +261,14 @@
 				5FA4EE5E7BD8A3F874711527 /* Telefono.swift */,
 			);
 			path = Utils;
+			sourceTree = "<group>";
+		};
+		D935BDB53FD5EA87AFA1CCE3 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				02BE5E7FAD6635204BE2F870 /* DashboardView.swift */,
+			);
+			path = Dashboard;
 			sourceTree = "<group>";
 		};
 		DA44D1CDDB899777AD111787 /* Admin */ = {
@@ -367,6 +378,7 @@
 				8B4A02955B79F660C21299E3 /* CobrosView.swift in Sources */,
 				360F56E0DAFBA3CD026DDF4E /* CuestionarioEnlace.swift in Sources */,
 				00589157A1E0C10828CBDE44 /* Cuota.swift in Sources */,
+				5286467926CF6512321893A8 /* DashboardView.swift in Sources */,
 				06B517A3E52285D6484D0A6F /* ERPDentalApp.swift in Sources */,
 				EEACAEB745C7437FF7ED5106 /* Expediente.swift in Sources */,
 				0F716B72B46FF41693100648 /* ExpedienteStore.swift in Sources */,

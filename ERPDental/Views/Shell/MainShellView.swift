@@ -7,6 +7,7 @@ struct MainShellView: View {
     @State private var store = AgendaStore()
     @State private var precios = PreciosStore()
     @State private var cobros = CobrosStore()
+    @State private var arranco = false
     @Environment(\.scenePhase) private var fase
 
     var body: some View {
@@ -33,6 +34,10 @@ struct MainShellView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .onAppear {
+            // Asistentes y admin arrancan en el Dashboard; doctores en su Agenda.
+            if !arranco { arranco = true; if sesion.rol != .doctor { seleccion = .dashboard } }
+        }
         .environment(store)
         .environment(precios)
         .environment(cobros)
@@ -56,6 +61,7 @@ struct MainShellView: View {
         case .administracion: AdministracionView()
         case .precios: PreciosView()
         case .presupuestos: PresupuestosView()
+        case .dashboard: DashboardView()
         default: ModuloPendienteView(modulo: m)
         }
     }
@@ -65,6 +71,7 @@ struct MainShellView: View {
         switch m {
         case .pacientes: store.porRevisar.count
         case .presupuestos: cobros.pacientesPorCobrarHoy
+        case .dashboard: store.sinRecordarManana
         case .precios: precios.pendientes(doctor: sesion.rol == .doctor ? sesion.perfil?.doctorId : nil)
         default: 0
         }

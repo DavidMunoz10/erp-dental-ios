@@ -149,6 +149,38 @@ final class AgendaStore {
         }
     }
 
+    /// Anota que se le mandó el recordatorio (la base pone la hora y quién).
+    func marcarRecordada(_ cita: Cita) async {
+        if let i = citas.firstIndex(where: { $0.id == cita.id }) { citas[i].recordadoEn = Date() }
+        #if DEBUG
+        if ModoDemo.activo { return }
+        #endif
+        struct Cambio: Encodable { let recordado_en: Date }
+        if let act: Cita = try? await supabase.from("citas").update(Cambio(recordado_en: Date()))
+            .eq("id", value: cita.id).select().single().execute().value,
+           let i = citas.firstIndex(where: { $0.id == act.id }) {
+            citas[i] = act
+        }
+    }
+
+    func cambiarEstado(_ cita: Cita, a estado: EstadoCita) async {
+        var c = cita
+        c.estado = estado
+        _ = await guardar(c, nueva: false)
+    }
+
+    /// Citas con paciente de un día, para recordar (sin canceladas).
+    func citasParaRecordar(_ dia: Date) -> [Cita] {
+        let ini = dia.inicioDelDia(), fin = ini.sumando(.day, 1)
+        return citas.filter { $0.inicio >= ini && $0.inicio < fin && $0.pacienteId != nil && $0.estado != .cancelada }
+            .sorted { $0.inicio < $1.inicio }
+    }
+
+    /// Para el aviso del menú: citas de mañana que nadie ha recordado.
+    var sinRecordarManana: Int {
+        citasParaRecordar(Date().sumando(.day, 1)).filter { $0.recordadoEn == nil && $0.estado == .programada }.count
+    }
+
     /// Movimiento rápido (arrastrar en la cuadrícula). Actualiza en pantalla al instante.
     func mover(_ cita: Cita, inicio: Date, fin: Date) async {
         guard let i = citas.firstIndex(where: { $0.id == cita.id }) else { return }

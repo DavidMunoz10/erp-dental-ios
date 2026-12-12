@@ -1,0 +1,205 @@
+import SwiftUI
+
+/// Mensaje de recordatorio de cita. Lo manda la persona desde WhatsApp; la app solo lo escribe.
+enum RecordatorioCita {
+    static func mensaje(cita: Cita, paciente: Paciente, doctor: Doctor?, clinica: Clinica?) -> String {
+        let nombre = paciente.nombre.split(separator: " ").first.map(String.init) ?? paciente.nombre
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "es_MX")
+        f.timeZone = Calendar.clinica.timeZone
+        f.dateFormat = "EEEE d 'de' MMMM"
+        let h = DateFormatter()
+        h.locale = Locale(identifier: "es_MX")
+        h.timeZone = Calendar.clinica.timeZone
+        h.dateFormat = "h:mm a"
+        let cal = Calendar.clinica
+        let cuando = cal.isDateInToday(cita.inicio) ? "hoy" : cal.isDateInTomorrow(cita.inicio) ? "mañana \(f.string(from: cita.inicio))" : "el \(f.string(from: cita.inicio))"
+        var texto = "Hola \(nombre), te saludamos de \(clinica?.nombre ?? "Diseño Dental") 😊. Te recordamos tu cita \(cuando) a las \(h.string(from: cita.inicio))"
+        if let d = doctor { texto += " con \(d.nombre.lowercased().hasPrefix("dr") ? d.nombre : "Dr(a). \(d.nombre)")" }
+        texto += "."
+        if let dir = clinica?.direccion, !dir.isEmpty { texto += "\n📍 \(dir)" }
+        if let u = clinica?.ubicacionUrl, !u.isEmpty { texto += "\n\(u)" }
+        texto += "\n\n¿Nos confirmas tu asistencia? Responde *SÍ* para confirmar, o escríbenos si necesitas cambiar el horario."
+        return texto
+    }
+}
+
+struct FilaRecordatorio: View {
+    @Environment(AgendaStore.self) private var agenda
+    @Environment(CobrosStore.self) private var cobros
+    @Environment(SesionStore.self) private var sesion
+    @Environment(\.openURL) private var openURL
+    let cita: Cita
+    let paciente: Paciente
+    var abrir: () -> Void
+    @State private var sinTelefono = false
+
+    private var doctor: Doctor? { agenda.doctor(cita.doctorId) }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: abrir) {
+                HStack(spacing: 12) {
+                    Text(cita.inicio.formatted(date: .omitted, time: .shortened))
+                        .font(.subheadline.weight(.semibold).monospacedDigit()).frame(width: 70, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(paciente.nombreCompleto).font(.body.weight(.medium))
+                        HStack(spacing: 4) {
+                            if let d = doctor { Circle().fill(d.colorUI).frame(width: 8, height: 8); Text(d.nombre) }
+                            if let t = cita.tipo { Text("· \(t.nombre)") }
+                        }
+                        .font(.caption).foregroundStyle(.secondary)
+                        if sesion.puedeVer(.presupuestos), cobros.porCobrarHoy(paciente: paciente.id) > 0 {
+                            Text("Cobrar hoy \(Dinero.texto(cobros.porCobrarHoy(paciente: paciente.id)))")
+                                .font(.caption.weight(.semibold)).foregroundStyle(.red)
+                        }
+                        if cita.estado != .programada {
+                            Label(cita.estado.nombre, systemImage: cita.estado.icono).font(.caption.weight(.semibold)).foregroundStyle(.green)
+                        } else if let r = cita.recordadoEn {
+                            Text("Recordada \(r.formatted(.relative(presentation: .named)))").font(.caption).foregroundStyle(.orange)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+
+            Button { recordar() } label: {
+                Image(systemName: "message.fill").font(.body).padding(9)
+                    .background(Color.green.opacity(0.15), in: .circle).foregroundStyle(.green)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Recordar por WhatsApp")
+        }
+        .swipeActions(edge: .trailing) {
+            if Calendar.clinica.isDateInToday(cita.inicio) && (cita.estado == .programada || cita.estado == .confirmada) {
+                Button("Llegó", systemImage: "figure.walk.arrival") { Task { await agenda.cambiarEstado(cita, a: .llego) } }.tint(.blue)
+            }
+            if cita.estado == .programada {
+                Button("Confirmó", systemImage: "checkmark") { Task { await agenda.cambiarEstado(cita, a: .confirmada) } }.tint(.green)
+            }
+            if sesion.puedeEditar(cita) {
+                Button("Canceló", systemImage: "xmark") { Task { await agenda.cambiarEstado(cita, a: .cancelada) } }.tint(.red)
+            }
+        }
+        .alert("Sin teléfono", isPresented: $sinTelefono) { Button("OK", role: .cancel) {} } message: {
+            Text("\(paciente.nombre) no tiene un celular registrado. Agrégalo en su ficha.")
+        }
+    }
+
+    private func recordar() {
+        let texto = RecordatorioCita.mensaje(cita: cita, paciente: paciente, doctor: doctor, clinica: sesion.clinica)
+        guard let tel = paciente.telefono, let url = CuestionarioEnlace.whatsApp(telefono: tel, mensaje: texto) else {
+            sinTelefono = true; return
+        }
+        openURL(url)
+        Task { await agenda.marcarRecordada(cita) }
+    }
+}
+
+
+/// Lo primero que ven asistentes y admin: citas de hoy, recordatorios de mañana y cobros del día.
+struct DashboardView: View {
+    @Environment(AgendaStore.self) private var agenda
+    @Environment(CobrosStore.self) private var cobros
+    @Environment(SesionStore.self) private var sesion
+    @State private var pacienteAbierto: UUID?
+    @State private var presupuestoAbierto: Presupuesto?
+
+    private var hoy: Date { Date().inicioDelDia() }
+    private func delDia(_ dia: Date) -> [Cita] {
+        let todas = agenda.citasParaRecordar(dia)
+        guard sesion.rol == .doctor, let d = sesion.perfil?.doctorId else { return todas }
+        return todas.filter { $0.doctorId == d }
+    }
+
+    var body: some View {
+        let citasHoy = delDia(hoy)
+        let manana = delDia(hoy.sumando(.day, 1))
+        let porRecordar = manana.filter { $0.recordadoEn == nil && $0.estado == .programada }
+        let cobrosHoy = sesion.puedeVer(.presupuestos) ? cobros.cobranza(dias: 0) : []
+        List {
+            Section {
+                HStack(spacing: 10) {
+                    Indicador(valor: "\(citasHoy.count)", titulo: "Citas hoy", color: .blue)
+                    Indicador(valor: "\(porRecordar.count)", titulo: "Por recordar", color: porRecordar.isEmpty ? .green : .orange)
+                    if sesion.puedeVer(.presupuestos) {
+                        Indicador(valor: "\(Set(cobrosHoy.map(\.presupuesto.pacienteId)).count)", titulo: "Cobrar hoy",
+                                  color: cobrosHoy.isEmpty ? .green : .red)
+                    }
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            } header: {
+                Text({ let t = Date().formatted(.dateTime.weekday(.wide).day().month(.wide)); return t.prefix(1).uppercased() + t.dropFirst() }())
+                    .font(.title3.weight(.semibold)).foregroundStyle(.primary).textCase(nil)
+            }
+
+            Section {
+                if citasHoy.isEmpty { Text("No hay citas hoy.").foregroundStyle(.secondary) }
+                ForEach(citasHoy) { fila($0) }
+            } header: {
+                Text("Hoy")
+            } footer: {
+                if !citasHoy.isEmpty { Text("Toca un paciente para ver su ficha. Desliza a la izquierda: Llegó, Confirmó o Canceló.") }
+            }
+
+            Section {
+                if manana.isEmpty { Text("No hay citas mañana.").foregroundStyle(.secondary) }
+                ForEach(porRecordar + manana.filter { !porRecordar.contains($0) }) { fila($0) }
+            } header: {
+                HStack {
+                    Text("Mañana")
+                    Spacer()
+                    if !manana.isEmpty {
+                        Text("\(manana.filter { $0.recordadoEn != nil }.count) de \(manana.count) recordadas")
+                    }
+                }
+            } footer: {
+                if !manana.isEmpty { Text("El botón verde abre WhatsApp con el mensaje listo. Cuando conteste, desliza: Confirmó o Canceló.") }
+            }
+
+            if !cobrosHoy.isEmpty {
+                Section("Cobros de hoy y atrasados") {
+                    ForEach(cobrosHoy) { c in
+                        if let p = agenda.paciente(c.presupuesto.pacienteId) {
+                            FilaCobro(cobro: c, paciente: p) { presupuestoAbierto = c.presupuesto }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Dashboard")
+        .navigationDestination(item: $pacienteAbierto) { id in FichaPacienteView(pacienteId: id) }
+        .sheet(item: $presupuestoAbierto) { pr in
+            if let p = agenda.paciente(pr.pacienteId) { PresupuestoView(paciente: p, presupuesto: pr) }
+        }
+        .task { await agenda.cargarCitas(hoy..<hoy.sumando(.day, 2)) }
+        .refreshable {
+            await agenda.recargar()
+            if sesion.puedeVer(.presupuestos) { await cobros.cargar() }
+        }
+    }
+
+    @ViewBuilder private func fila(_ c: Cita) -> some View {
+        if let p = agenda.paciente(c.pacienteId) {
+            FilaRecordatorio(cita: c, paciente: p, abrir: { pacienteAbierto = p.id })
+        }
+    }
+}
+
+private struct Indicador: View {
+    let valor: String
+    let titulo: String
+    let color: Color
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(valor).font(.title.weight(.bold)).foregroundStyle(color).monospacedDigit()
+            Text(titulo).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(.background, in: .rect(cornerRadius: 14))
+    }
+}

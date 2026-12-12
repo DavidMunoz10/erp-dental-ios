@@ -34,9 +34,13 @@ struct Clinica: Codable, Identifiable, Hashable {
     let id: UUID
     var nombre: String
     var zonaHoraria: String
+    var direccion: String?
+    var telefono: String?
+    var ubicacionUrl: String?
     enum CodingKeys: String, CodingKey {
-        case id, nombre
+        case id, nombre, direccion, telefono
         case zonaHoraria = "zona_horaria"
+        case ubicacionUrl = "ubicacion_url"
     }
 }
 
@@ -253,6 +257,8 @@ struct Cita: Codable, Identifiable, Hashable {
     var estado: EstadoCita = .programada
     var notas: String?
     var creadoPor: UUID?
+    /// Cuándo se le mandó el recordatorio por WhatsApp (lo pone la base).
+    var recordadoEn: Date?
 
     var duracion: TimeInterval { fin.timeIntervalSince(inicio) }
 
@@ -262,5 +268,6 @@ struct Cita: Codable, Identifiable, Hashable {
         case doctorId = "doctor_id"
         case pacienteId = "paciente_id"
         case creadoPor = "creado_por"
+        case recordadoEn = "recordado_en"
     }
 }
