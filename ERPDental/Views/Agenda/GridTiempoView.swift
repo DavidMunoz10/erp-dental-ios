@@ -289,6 +289,16 @@ struct CuadriculaDias: View {
 
     private func fondo(anchoCol: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
+            // Horas fuera del horario de la clínica, sombreadas.
+            if let config = ConfigActual.valor {
+                ForEach(Array(dias.enumerated()), id: \.element) { i, dia in
+                    ForEach(Array(config.cerrado(dia).enumerated()), id: \.offset) { _, r in
+                        Rectangle().fill(Color(.secondarySystemFill).opacity(0.45))
+                            .frame(width: anchoCol, height: CGFloat(r.1 - r.0) * MedidasGrid.altoHora)
+                            .offset(x: CGFloat(i) * anchoCol, y: CGFloat(r.0) * MedidasGrid.altoHora)
+                    }
+                }
+            }
             VStack(spacing: 0) {
                 ForEach(0..<24, id: \.self) { _ in
                     Rectangle().fill(Color(.separator).opacity(0.5)).frame(height: 0.5)

@@ -11,6 +11,7 @@ struct MainShellView: View {
     @State private var inventario = InventarioStore()
     @State private var casos = CasosStore()
     @State private var crm = CRMStore()
+    @State private var config = ConfigStore()
     @State private var arranco = false
     @Environment(\.scenePhase) private var fase
 
@@ -49,6 +50,8 @@ struct MainShellView: View {
         .environment(inventario)
         .environment(casos)
         .environment(crm)
+        .environment(config)
+        .task { await config.cargar(clinica: sesion.clinica?.id) }
         .task { if sesion.puedeVer(.precios) { await precios.cargar() } }
         .task { if sesion.puedeVer(.presupuestos) { await cobros.cargar() } }
         .task { if sesion.puedeVer(.laboratorio) { await laboratorio.cargar() } }
@@ -80,6 +83,7 @@ struct MainShellView: View {
         case .inventario: InventarioView()
         case .casosClinicos: CasosView()
         case .crm: CRMView()
+        case .configuracion: ConfiguracionView()
         default: ModuloPendienteView(modulo: m)
         }
     }

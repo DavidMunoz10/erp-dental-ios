@@ -279,15 +279,12 @@ struct ContactoCRMView: View {
     }
 
     private var plantilla: String {
+        let v = ["nombre": nombre, "clinica": clinica]
         switch pendiente.motivo {
-        case .recuperar:
-            "Hola \(nombre), te saludamos de \(clinica). Ya pasó un tiempo desde tu última visita y te recomendamos una revisión y limpieza. ¿Te agendamos una cita esta semana?"
-        case .presupuesto:
-            "Hola \(nombre), te escribimos de \(clinica) sobre tu plan de tratamiento. ¿Tienes alguna duda? Con gusto te ayudamos a agendar o a ver opciones de pago."
-        case .cumpleanos:
-            "¡Feliz cumpleaños, \(nombre)! Todo el equipo de \(clinica) te desea un gran día."
-        case .otro:
-            "Hola \(nombre), te saludamos de \(clinica)."
+        case .recuperar: return Plantilla.crmRecuperar.llenar(v)
+        case .presupuesto: return Plantilla.crmPresupuesto.llenar(v)
+        case .cumpleanos: return Plantilla.crmCumpleanos.llenar(v)
+        case .otro: return "Hola \(nombre), te saludamos de \(clinica)."
         }
     }
 

@@ -107,6 +107,12 @@ struct CitaFormView: View {
                             }
                         }
                     }
+                } footer: {
+                    if let c = ConfigActual.valor, c.fueraDeHorario(inicio: cita.inicio, fin: cita.fin) {
+                        Label(c.horario(de: cita.inicio) == nil ? "La clínica no abre este día." : "Fuera del horario de la clínica.",
+                              systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.red)
+                    }
                 }
 
                 Section {

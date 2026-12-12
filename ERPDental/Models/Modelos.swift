@@ -236,6 +236,10 @@ enum TipoCita: String, Codable, CaseIterable, Identifiable {
     }
     /// Duración sugerida en minutos.
     var duracion: Int {
+        if let m = ConfigActual.valor?.duraciones[rawValue], m > 0 { return m }
+        return duracionInicial
+    }
+    var duracionInicial: Int {
         switch self {
         case .limpieza, .revision: 60
         case .primeraVez: 60

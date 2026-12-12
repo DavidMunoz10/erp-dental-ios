@@ -112,7 +112,8 @@ struct OrdenLabView: View {
         Button("Agregar nota", systemImage: "square.and.pencil") { agregando = NuevoEvento(tipo: .nota) }
         if let t = l?.telefono, !t.isEmpty, !o.estado.cerrada {
             Button("Preguntar por WhatsApp", systemImage: "message") {
-                let texto = "Hola \(l?.contacto ?? l?.nombre ?? ""), ¿cómo va la orden #\(o.folio ?? 0) de \(p?.nombreCompleto ?? "nuestro paciente") (\(o.trabajo.lowercased()))?"
+                let texto = Plantilla.labPregunta.llenar(["contacto": l?.contacto ?? l?.nombre ?? "", "folio": "\(o.folio ?? 0)",
+                                                         "paciente": p?.nombreCompleto ?? "nuestro paciente", "trabajo": o.trabajo.lowercased()])
                 if let u = CuestionarioEnlace.whatsApp(telefono: t, mensaje: texto) { openURL(u) }
             }
         }

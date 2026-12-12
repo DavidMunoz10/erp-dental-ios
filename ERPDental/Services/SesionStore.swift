@@ -87,6 +87,26 @@ final class SesionStore {
         }
     }
 
+    /// Cambia el PIN propio. Primero comprueba el actual. Devuelve un error legible o nil.
+    func cambiarPIN(actual: String, nuevo: String) async -> String? {
+        guard Self.pinValido(nuevo) else { return "El PIN nuevo debe tener 4 números." }
+        #if DEBUG
+        if ModoDemo.activo { return nil }
+        #endif
+        guard let usuario = perfil?.usuario else { return "No hay sesión." }
+        do {
+            try await supabase.auth.signIn(email: Self.correo(de: usuario), password: Self.clave(actual))
+        } catch {
+            return "El PIN actual no es correcto."
+        }
+        do {
+            try await supabase.auth.update(user: UserAttributes(password: Self.clave(nuevo)))
+            return nil
+        } catch {
+            return "No se pudo cambiar el PIN: \(error.localizedDescription)"
+        }
+    }
+
     func salir() async {
         try? await supabase.auth.signOut()
     }

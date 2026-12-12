@@ -106,13 +106,11 @@ final class CobrosStore {
         let monto = Dinero.texto(c.estado.pendiente)
         let fecha = c.estado.cuota.dia.formatted(.dateTime.day().month(.wide))
         let saldo = Dinero.texto(saldo(paciente: paciente.id))
+        let valores = ["nombre": nombre, "clinica": clinica, "fecha": fecha, "monto": monto, "saldo": saldo]
         switch c.estado.tipoRecordatorio {
-        case .previo:
-            return "Hola \(nombre), te saludamos de \(clinica) 😊. Te recordamos que el \(fecha) toca tu pago de \(monto) de tu tratamiento (saldo total: \(saldo)). Puedes pagar en tu próxima visita o por transferencia. ¡Gracias!"
-        case .hoy:
-            return "Hola \(nombre), te saludamos de \(clinica) 😊. Te recordamos que hoy toca tu pago de \(monto) de tu tratamiento (saldo total: \(saldo)). Puedes pagar en la clínica o por transferencia. ¡Gracias!"
-        case .atrasado:
-            return "Hola \(nombre), te saludamos de \(clinica). Notamos que tu pago de \(monto) del \(fecha) sigue pendiente. ¿Nos ayudas a ponerte al corriente? Puedes pagar en tu próxima visita o por transferencia. Si tienes cualquier duda o necesitas ajustar las fechas, con gusto te ayudamos."
+        case .previo: return Plantilla.cobroPrevio.llenar(valores)
+        case .hoy: return Plantilla.cobroHoy.llenar(valores)
+        case .atrasado: return Plantilla.cobroAtrasado.llenar(valores)
         }
     }
 

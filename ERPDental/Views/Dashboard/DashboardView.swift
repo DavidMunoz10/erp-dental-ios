@@ -14,13 +14,14 @@ enum RecordatorioCita {
         h.dateFormat = "h:mm a"
         let cal = Calendar.clinica
         let cuando = cal.isDateInToday(cita.inicio) ? "hoy" : cal.isDateInTomorrow(cita.inicio) ? "mañana \(f.string(from: cita.inicio))" : "el \(f.string(from: cita.inicio))"
-        var texto = "Hola \(nombre), te saludamos de \(clinica?.nombre ?? "Diseño Dental") 😊. Te recordamos tu cita \(cuando) a las \(h.string(from: cita.inicio))"
-        if let d = doctor { texto += " con \(d.nombre.lowercased().hasPrefix("dr") ? d.nombre : "Dr(a). \(d.nombre)")" }
-        texto += "."
-        if let dir = clinica?.direccion, !dir.isEmpty { texto += "\n📍 \(dir)" }
-        if let u = clinica?.ubicacionUrl, !u.isEmpty { texto += "\n\(u)" }
-        texto += "\n\n¿Nos confirmas tu asistencia? Responde *SÍ* para confirmar, o escríbenos si necesitas cambiar el horario."
-        return texto
+        var direccion = ""
+        if let dir = clinica?.direccion, !dir.isEmpty { direccion += "\n📍 \(dir)" }
+        if let u = clinica?.ubicacionUrl, !u.isEmpty { direccion += "\n\(u)" }
+        return Plantilla.recordatorioCita.llenar([
+            "nombre": nombre, "clinica": clinica?.nombre ?? "Diseño Dental", "cuando": cuando, "hora": h.string(from: cita.inicio),
+            "doctor": doctor.map { "con \($0.nombre.lowercased().hasPrefix("dr") ? $0.nombre : "Dr(a). \($0.nombre)")" } ?? "",
+            "direccion": direccion,
+        ])
     }
 }
 
