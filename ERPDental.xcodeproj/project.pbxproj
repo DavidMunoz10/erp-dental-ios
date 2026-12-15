@@ -21,6 +21,7 @@
 		1E47F552E68501A4B9A5C51C /* GestoMantener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 771A8AE31C043913A2463AD9 /* GestoMantener.swift */; };
 		204B13F4E803A1019CEE3C67 /* IndicadoresStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A3740ADD866521641C7A651 /* IndicadoresStore.swift */; };
 		26DD4BACE4EBEB6B0E0B179F /* Caja.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF696486FC8DB3B03DADCC2 /* Caja.swift */; };
+		29213B0D07E46C9F43CB2298 /* RecibirPedidoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3456A9B4EFFD0FF251BB7AC3 /* RecibirPedidoView.swift */; };
 		2AA4FB30CD286089F11ACD12 /* CRMStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6466C9D38152756D381EF43 /* CRMStore.swift */; };
 		2B428EB941D755E108145621 /* Modelos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */; };
 		310497D27ABE07B8F70EA6F0 /* PreciosStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C9628E0ECCF9FB99209E43 /* PreciosStore.swift */; };
@@ -65,6 +66,7 @@
 		D72ED1D9CAC492609B09A32A /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6789A68527FB1A190EF1ABDB /* LoginView.swift */; };
 		DA42E5153F41A9BD29C7F008 /* CitaFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78D7FE6EC33DA33B2738991 /* CitaFormView.swift */; };
 		DE2F2B7D72E83C9A7026B611 /* MainShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47AEF5C17BADFD85C50E3E32 /* MainShellView.swift */; };
+		E663AE85DA71F8A2C9D09D3F /* LectorNota.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F83C61C27817565DC1946DE /* LectorNota.swift */; };
 		E984A31BF8FD484BB77DB5E5 /* LaboratorioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB556D24D46E01AD78AE287A /* LaboratorioStore.swift */; };
 		ED6AFF2984472B7A53645FA5 /* CRMView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 746C38AD7C6238550104C309 /* CRMView.swift */; };
 		EEACAEB745C7437FF7ED5106 /* Expediente.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1BE43689ED52A014007F27F /* Expediente.swift */; };
@@ -79,8 +81,10 @@
 		02BE5E7FAD6635204BE2F870 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		0D7146D20414A15D3C7000F4 /* ArchivosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchivosView.swift; sourceTree = "<group>"; };
 		0DEA491B378269BA74F2818C /* TesoreriaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TesoreriaView.swift; sourceTree = "<group>"; };
+		0F83C61C27817565DC1946DE /* LectorNota.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LectorNota.swift; sourceTree = "<group>"; };
 		13A0841F1777E2A8FE44B718 /* CRM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CRM.swift; sourceTree = "<group>"; };
 		1C40412858903F9C6D14340D /* FichaPacienteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FichaPacienteView.swift; sourceTree = "<group>"; };
+		3456A9B4EFFD0FF251BB7AC3 /* RecibirPedidoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecibirPedidoView.swift; sourceTree = "<group>"; };
 		36BC7E32A7B35A0A3F9D3373 /* ProgramacionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramacionView.swift; sourceTree = "<group>"; };
 		380D00A2FF2C3CDEADD5FCD7 /* Modelos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Modelos.swift; sourceTree = "<group>"; };
 		3868D51423BB9BA52E290117 /* InventarioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventarioView.swift; sourceTree = "<group>"; };
@@ -167,6 +171,7 @@
 				3A3740ADD866521641C7A651 /* IndicadoresStore.swift */,
 				E6C1614A0DEF5A3C526B7A4D /* InventarioStore.swift */,
 				CB556D24D46E01AD78AE287A /* LaboratorioStore.swift */,
+				0F83C61C27817565DC1946DE /* LectorNota.swift */,
 				AC014CABE6D90BDD1E878101 /* ModoDemo.swift */,
 				67C9628E0ECCF9FB99209E43 /* PreciosStore.swift */,
 				BAF9FBC1B74672143C7A3438 /* SesionStore.swift */,
@@ -367,6 +372,7 @@
 			isa = PBXGroup;
 			children = (
 				3868D51423BB9BA52E290117 /* InventarioView.swift */,
+				3456A9B4EFFD0FF251BB7AC3 /* RecibirPedidoView.swift */,
 			);
 			path = Inventario;
 			sourceTree = "<group>";
@@ -523,6 +529,7 @@
 				461168D19EDF65A786899452 /* Laboratorio.swift in Sources */,
 				E984A31BF8FD484BB77DB5E5 /* LaboratorioStore.swift in Sources */,
 				72B1897104AB04EA578F682B /* LaboratorioView.swift in Sources */,
+				E663AE85DA71F8A2C9D09D3F /* LectorNota.swift in Sources */,
 				D72ED1D9CAC492609B09A32A /* LoginView.swift in Sources */,
 				DE2F2B7D72E83C9A7026B611 /* MainShellView.swift in Sources */,
 				816837E51EA483FF03FB6904 /* MesView.swift in Sources */,
@@ -543,6 +550,7 @@
 				7445DC6E59C998E75AB1DCAE /* Presupuesto.swift in Sources */,
 				5C8104585941C316648752EE /* PresupuestoView.swift in Sources */,
 				59DCD63554F988ECE5970CE3 /* ProgramacionView.swift in Sources */,
+				29213B0D07E46C9F43CB2298 /* RecibirPedidoView.swift in Sources */,
 				7EB249DCE166D22DF0D29EF4 /* RevisionCuestionarioView.swift in Sources */,
 				31FBD314DF5B4919F346E070 /* SesionStore.swift in Sources */,
 				7950C2B9C02A9130B1070230 /* SupabaseConfig.swift in Sources */,
@@ -564,7 +572,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDevelopmentRegion = es;
 				INFOPLIST_KEY_CFBundleDisplayName = "Diseño Dental";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Para tomar fotos de antes y después y de radiografías del paciente.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para tomar fotos de antes y después, radiografías del paciente y notas de los proveedores.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -655,7 +663,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDevelopmentRegion = es;
 				INFOPLIST_KEY_CFBundleDisplayName = "Diseño Dental";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Para tomar fotos de antes y después y de radiografías del paciente.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para tomar fotos de antes y después, radiografías del paciente y notas de los proveedores.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

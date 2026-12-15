@@ -211,6 +211,8 @@ enum ModoDemo {
             ("Alginato", .protesis, "bolsa", 2, 2, 260, "Zhermack"),
             ("Brackets metálicos", .ortodoncia, "kit", 5, 2, 900, "Ortho Mx"),
             ("Bolsas de esterilización", .limpieza, "caja", 9, 3, 240, "Medline"),
+            ("Pastilla e.max HT A3", .protesis, "pastilla", 1, 2, 450, "Depósito Dental Monterrey"),
+            ("Pastilla e.max HT C4", .protesis, "pastilla", 0, 1, 450, "Depósito Dental Monterrey"),
         ]
         var movs: [UUID: [MovimientoInventario]] = [:]
         let productos = datos.map { d in
@@ -225,6 +227,19 @@ enum ModoDemo {
             return p
         }
         return (productos, movs)
+    }
+
+    /// Nombres que ya se ligaron en pedidos anteriores.
+    static func equivalencias(_ productos: [Producto]) -> [String: EquivalenciaInventario] {
+        var r: [String: EquivalenciaInventario] = [:]
+        for (clave, nombre, factor) in [("pastilla ht emax ivoclar hta3", "Pastilla e.max HT A3", Decimal(1)),
+                                        ("guante nitrilo ambiderm mediano negro", "Guantes nitrilo M", 1),
+                                        ("cubrebocas ambiderm azul caja 50 pza", "Cubrebocas", 1)] {
+            if let p = productos.first(where: { $0.nombre == nombre }) {
+                r[clave] = EquivalenciaInventario(clinicaId: clinicaId, clave: clave, productoId: p.id, factor: factor)
+            }
+        }
+        return r
     }
 
     static func casos() -> ([CasoClinico], [UUID: Date]) {

@@ -7,6 +7,7 @@ struct InventarioView: View {
     @State private var busqueda = ""
     @State private var editando: Producto?
     @State private var movimiento: NuevoMovimiento?
+    @State private var recibiendo = false
 
     private var filtrados: [Producto] {
         let q = busqueda.trimmingCharacters(in: .whitespaces)
@@ -44,6 +45,9 @@ struct InventarioView: View {
                     ShareLink(item: Self.listaPedido(inv.stockBajo)) { Label("Lista para pedir", systemImage: "square.and.arrow.up") }
                 }
             }
+            ToolbarItem {
+                Button("Recibir pedido", systemImage: "doc.text.viewfinder") { recibiendo = true }
+            }
             ToolbarItem(placement: .primaryAction) {
                 if let clinica = sesion.clinica?.id {
                     Button("Agregar producto", systemImage: "plus") { editando = Producto(clinicaId: clinica) }
@@ -54,6 +58,9 @@ struct InventarioView: View {
         .refreshable { await inv.cargar() }
         .sheet(item: $editando) { p in ProductoFormView(producto: p) }
         .sheet(item: $movimiento) { m in MovimientoFormView(producto: m.producto, tipo: m.tipo) }
+        .sheet(isPresented: $recibiendo) {
+            if let clinica = sesion.clinica?.id { RecibirPedidoView(clinicaId: clinica) }
+        }
         .alert("Inventario", isPresented: Binding(get: { inv.error != nil }, set: { if !$0 { inv.error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(inv.error ?? "") }
@@ -323,6 +330,8 @@ struct ProductoFormView: View {
     @Environment(InventarioStore.self) private var inv
     @Environment(SesionStore.self) private var sesion
     @State var producto: Producto
+    /// Se crea al recibir un pedido: la entrada se registra ahí mismo.
+    var desdePedido = false
     @State private var minimo = ""
     @State private var costo = ""
     @State private var guardando = false
@@ -344,7 +353,7 @@ struct ProductoFormView: View {
                     }
                 } footer: {
                     Text("Cuando quede esta cantidad o menos, aparece en \"Por pedir\" y en los indicadores."
-                         + (nuevo ? " Después de guardar, registra una entrada con lo que hay hoy." : ""))
+                         + (nuevo && !desdePedido ? " Después de guardar, registra una entrada con lo que hay hoy." : ""))
                 }
                 Section {
                     TextField("Proveedor", text: Binding($producto.proveedor, ""))

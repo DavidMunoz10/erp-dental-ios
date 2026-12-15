@@ -87,9 +87,11 @@ struct MovimientoInventario: Codable, Identifiable, Hashable {
     var stockResultante: Decimal?
     var registradoPor: UUID?
     var creadoEn: Date?
+    /// Folio de la nota del proveedor, en entradas registradas con "Recibir pedido".
+    var referencia: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, tipo, cantidad, nota
+        case id, tipo, cantidad, nota, referencia
         case clinicaId = "clinica_id"
         case productoId = "producto_id"
         case costoUnitario = "costo_unitario"
@@ -97,5 +99,22 @@ struct MovimientoInventario: Codable, Identifiable, Hashable {
         case stockResultante = "stock_resultante"
         case registradoPor = "registrado_por"
         case creadoEn = "creado_en"
+    }
+}
+
+/// Cómo se llama un producto en la nota del proveedor y a cuál del inventario corresponde.
+struct EquivalenciaInventario: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var clinicaId: UUID
+    /// Texto normalizado de la nota (nombre + detalle).
+    var clave: String
+    var productoId: UUID
+    /// Cuántas unidades del inventario trae cada una de la nota (ej. caja de 50 → 50 piezas).
+    var factor: Decimal = 1
+
+    enum CodingKeys: String, CodingKey {
+        case id, clave, factor
+        case clinicaId = "clinica_id"
+        case productoId = "producto_id"
     }
 }

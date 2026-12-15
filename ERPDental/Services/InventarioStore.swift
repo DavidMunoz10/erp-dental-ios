@@ -7,6 +7,8 @@ import Supabase
 final class InventarioStore {
     var productos: [Producto] = []
     var movimientos: [UUID: [MovimientoInventario]] = [:]
+    /// Clave de la nota del proveedor → producto. Se aprende al recibir pedidos.
+    var equivalencias: [String: EquivalenciaInventario] = [:]
     var cargado = false
     var error: String?
 
@@ -19,10 +21,15 @@ final class InventarioStore {
 
     func cargar() async {
         #if DEBUG
-        if ModoDemo.activo { if !cargado { (productos, movimientos) = ModoDemo.inventario(); cargado = true }; return }
+        if ModoDemo.activo {
+            if !cargado { (productos, movimientos) = ModoDemo.inventario(); equivalencias = ModoDemo.equivalencias(productos); cargado = true }
+            return
+        }
         #endif
         do {
             productos = try await supabase.from("productos").select().order("nombre").execute().value
+            let eq: [EquivalenciaInventario] = (try? await supabase.from("equivalencias_inventario").select().execute().value) ?? []
+            equivalencias = Dictionary(eq.map { ($0.clave, $0) }, uniquingKeysWith: { a, _ in a })
             cargado = true
         } catch is CancellationError {
         } catch let e as URLError where e.code == .cancelled {
@@ -113,12 +120,13 @@ final class InventarioStore {
         #endif
         struct Fila: Encodable {
             let id: UUID, clinica_id: UUID, producto_id: UUID, tipo: TipoMovimiento, cantidad: Decimal
-            let costo_unitario: Decimal?, nota: String?, paciente_id: UUID?
+            let costo_unitario: Decimal?, nota: String?, paciente_id: UUID?, referencia: String?
         }
         do {
             let r: MovimientoInventario = try await supabase.from("movimientos_inventario")
                 .insert(Fila(id: m.id, clinica_id: m.clinicaId, producto_id: m.productoId, tipo: m.tipo, cantidad: m.cantidad,
-                             costo_unitario: m.costoUnitario, nota: m.nota.vacioANil, paciente_id: m.pacienteId))
+                             costo_unitario: m.costoUnitario, nota: m.nota.vacioANil, paciente_id: m.pacienteId,
+                             referencia: m.referencia))
                 .select().single().execute().value
             movimientos[m.productoId, default: []].insert(r, at: 0)
             let p: Producto = try await supabase.from("productos").select().eq("id", value: m.productoId).single().execute().value
@@ -129,6 +137,80 @@ final class InventarioStore {
             if let rango = texto.range(of: "Solo hay [^\"]*", options: .regularExpression) { self.error = String(texto[rango]) }
             else { self.error = "No se pudo registrar: \(error.localizedDescription)" }
             return false
+        }
+    }
+}
+
+// MARK: - Recibir pedido (nota del proveedor)
+
+extension InventarioStore {
+    /// Producto que corresponde a un renglón de la nota: el que se ligó antes, o el que más se le parece.
+    func sugerencia(_ r: RenglonNota) -> (producto: Producto, factor: Decimal, aprendido: Bool)? {
+        if let e = equivalencias[r.clave], let p = producto(e.productoId), p.activo { return (p, e.factor, true) }
+        // Cuánto del nombre del producto aparece en la nota (por trozos de 3 letras).
+        func trozos(_ t: String) -> Set<String> {
+            let c = Array(t.replacingOccurrences(of: " ", with: ""))
+            guard c.count >= 3 else { return [String(c)] }
+            return Set((0...(c.count - 3)).map { String(c[$0..<$0 + 3]) })
+        }
+        let enNota = trozos(r.clave)
+        let mejor = activos.map { p -> (Producto, Double) in
+            let t = trozos(LectorNota.normalizar(p.nombre))
+            return (p, t.isEmpty ? 0 : Double(t.intersection(enNota).count) / Double(t.count))
+        }.max { $0.1 < $1.1 }
+        guard let m = mejor, m.1 >= 0.6 else { return nil }
+        return (m.0, 1, false)
+    }
+
+    /// true si ya hay entradas con ese folio de nota.
+    func yaRegistrada(folio: String) async -> Bool {
+        #if DEBUG
+        if ModoDemo.activo { return movimientos.values.joined().contains { $0.referencia == folio } }
+        #endif
+        struct F: Decodable { let id: UUID }
+        let r: [F] = (try? await supabase.from("movimientos_inventario").select("id").eq("referencia", value: folio).limit(1).execute().value) ?? []
+        return !r.isEmpty
+    }
+
+    struct EntradaPedido {
+        var clave: String
+        var producto: Producto
+        var factor: Decimal
+        var cantidadNota: Decimal
+        var precioNota: Decimal?
+        var cantidad: Decimal { cantidadNota * factor }
+        var costoUnitario: Decimal? { precioNota.map { $0 / factor } }
+    }
+
+    /// Registra todas las entradas de la nota y recuerda cada equivalencia para la próxima vez.
+    /// Devuelve cuántas se registraron.
+    func recibirPedido(_ entradas: [EntradaPedido], clinicaId: UUID, folio: String?, proveedor: String?) async -> Int {
+        var hechas = 0
+        let nota = ["Pedido", folio.map { "nota #\($0)" }, proveedor].compactMap { $0 }.joined(separator: " · ")
+        for e in entradas {
+            var m = MovimientoInventario(clinicaId: clinicaId, productoId: e.producto.id, tipo: .entrada, cantidad: e.cantidad,
+                                         costoUnitario: e.costoUnitario, nota: nota)
+            m.referencia = folio
+            guard await registrar(m) else { break }
+            hechas += 1
+            if !e.clave.isEmpty { await recordar(clave: e.clave, producto: e.producto.id, factor: e.factor, clinicaId: clinicaId) }
+        }
+        return hechas
+    }
+
+    private func recordar(clave: String, producto: UUID, factor: Decimal, clinicaId: UUID) async {
+        let eq = EquivalenciaInventario(id: equivalencias[clave]?.id ?? UUID(), clinicaId: clinicaId, clave: clave, productoId: producto, factor: factor)
+        #if DEBUG
+        if ModoDemo.activo { equivalencias[clave] = eq; return }
+        #endif
+        struct Fila: Encodable { let clinica_id: UUID, clave: String, producto_id: UUID, factor: Decimal }
+        do {
+            try await supabase.from("equivalencias_inventario")
+                .upsert(Fila(clinica_id: clinicaId, clave: clave, producto_id: producto, factor: factor), onConflict: "clinica_id,clave")
+                .execute()
+            equivalencias[clave] = eq
+        } catch {
+            // No es grave: la entrada ya quedó; solo no se recordará el nombre.
         }
     }
 }
