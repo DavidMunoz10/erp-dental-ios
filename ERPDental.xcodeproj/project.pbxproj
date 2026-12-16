@@ -583,7 +583,7 @@
 				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = mx.disenodental.erp;
-				PRODUCT_NAME = "Diseño Dental";
+				PRODUCT_NAME = DisenoDental;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -675,7 +675,7 @@
 				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = mx.disenodental.erp;
-				PRODUCT_NAME = "Diseño Dental";
+				PRODUCT_NAME = DisenoDental;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

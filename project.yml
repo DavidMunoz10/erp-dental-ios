@@ -25,7 +25,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: mx.disenodental.erp
-        PRODUCT_NAME: "Diseño Dental"
+        PRODUCT_NAME: DisenoDental
         INFOPLIST_KEY_CFBundleDisplayName: "Diseño Dental"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
