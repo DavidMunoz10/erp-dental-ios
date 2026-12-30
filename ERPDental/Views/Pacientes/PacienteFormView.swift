@@ -68,6 +68,12 @@ struct PacienteFormView: View {
 
                 Section {
                     Toggle("Tiene una enfermedad en seguimiento", isOn: $tieneEnfermedad.animation())
+                        .onChange(of: tieneEnfermedad) { _, activa in
+                            // Si lo llena un doctor, sale él por defecto; puede elegir a cualquier otro.
+                            if activa, p.doctorCabeceraId == nil, sesion.rol == .doctor {
+                                p.doctorCabeceraId = sesion.perfil?.doctorId
+                            }
+                        }
                     if tieneEnfermedad {
                         Picker("Doctor de cabecera", selection: $p.doctorCabeceraId) {
                             Text("Elegir").tag(UUID?.none)

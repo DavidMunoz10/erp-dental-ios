@@ -149,7 +149,8 @@ final class SesionStore {
     func puedeEditar(_ cita: Cita) -> Bool {
         switch rol {
         case .admin, .recepcion: true
-        case .doctor: cita.doctorId == perfil?.doctorId
+        // Las suyas y las que él agendó para otro doctor (igual que la RLS de la base).
+        case .doctor: perfil.map { cita.doctorId == $0.doctorId || cita.creadoPor == $0.id } ?? false
         case .asistente: false
         }
     }

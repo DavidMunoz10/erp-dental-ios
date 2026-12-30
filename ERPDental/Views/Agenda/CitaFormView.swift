@@ -24,9 +24,7 @@ struct CitaFormView: View {
     private var duracionMin: Int { Int(cita.duracion / 60) }
 
     private var doctoresElegibles: [Doctor] {
-        let activos = store.doctores.filter { $0.activo || $0.id == cita.doctorId }
-        if sesion.rol == .doctor { return activos.filter { $0.id == sesion.perfil?.doctorId } }
-        return activos
+        store.doctores.filter { $0.activo || $0.id == cita.doctorId }
     }
 
     var body: some View {
